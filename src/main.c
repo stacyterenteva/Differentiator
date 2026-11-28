@@ -16,7 +16,6 @@ enum argv_state_t
 
 argv_state_t process_argv(int argc, char* argv[], const char** filename);
 void process_argv_state(argv_state_t state);
-void erase_all_neutral_elements(tree_node_t*** root);
 
 int main(int argc, char* argv[])
 {
@@ -61,7 +60,14 @@ int main(int argc, char* argv[])
 
     tree_node_t** root_diff_ptr = &root_diff;
 
+    count_all_num_nodes(&root_diff_ptr);
+    dump(root_diff);
+
+    erase_all_special_nodes(&root_diff_ptr);
+    dump(root_diff);
+
     erase_all_neutral_elements(&root_diff_ptr);
+    dump(root_diff);
 
 //TODO: normalni dump
     //
@@ -121,17 +127,3 @@ void process_argv_state(argv_state_t state)
     }
 }
 
-void erase_all_neutral_elements(tree_node_t*** root) {
-
-    int state_of_erase = 0;
-    while (true) {
-        int new_state_of_erase = erase_neutral_nodes(*root);
-
-        if (state_of_erase == new_state_of_erase) {
-            break;
-        }
-
-        dump(**root);
-        state_of_erase = new_state_of_erase;
-    }
-}

@@ -280,37 +280,6 @@ int read_phrase(char* string, FILE* file)
     return 0;
 }
 
-double count_tree(tree_node_t* node)
-{
-    assert(node);
-
-    if (node->type == TYPE_NUM || node->type == TYPE_VAR) {
-        return node->val;
-    }
-
-    else if (is_op(node) && is_num(node->left) && is_num(node->right)) {
-        switch (node->val) {
-            case FUNC_ADD:
-                return count_tree(node->left) + count_tree(node->right);
-                break;
-            case FUNC_SUB:
-                return count_tree(node->left) - count_tree(node->right);
-                break;
-            case FUNC_MUL:
-                return count_tree(node->left) * count_tree(node->right);
-                break;
-            case FUNC_DIV:
-                return count_tree(node->left) / count_tree(node->right);
-                break;
-            default:
-                printf("Unknown comand: %d\n", node->type);
-                break;
-        }
-    }
-
-    return 0;
-}
-
 void destroy_tree(tree_node_t* root)
 {
     assert(root);

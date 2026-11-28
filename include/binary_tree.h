@@ -44,8 +44,6 @@ void convert_into_text(tree_node_t* node, FILE* file);
 tree_node_t* read_tree(FILE* file);
 int read_phrase(char* string, FILE* file);
 
-double count_tree(tree_node_t* node);
-
 tree_node_t* copy_tree(tree_node_t* node_old);
 tree_node_t* copy_node(tree_node_t* node);
 
