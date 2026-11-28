@@ -71,67 +71,32 @@ tree_node_t* read_tree(FILE* file) // подумать над тем чем от
     tree_node_t* parent = NULL;
     int ch = fgetc(file);
 
-    // FIXME copy-paste!!!!
     if (ch == '(') {
         char* string = (char*) calloc(100, sizeof(char));
         read_phrase(string, file);
 
-        if (strcmp("+", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_ADD, NULL, NULL);
+        bool is_comand = false;
+        int num_of_comand = 0;
+
+        for (int i = 0; i < NUM_OF_FUNCS; i++) {
+            if (strcmp(string, list_of_funcs[i].func_name) == 0) {
+                parent = create_node(TYPE_OP, list_of_funcs[i].func_num, NULL, NULL);
+
+                is_comand = true;
+                num_of_comand = i;
+
+                break;
+            }
         }
-        else if (strcmp("-", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_SUB, NULL, NULL);
-        }
-        else if (strcmp("*", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_MUL, NULL, NULL);
-        }
-        else if (strcmp("/", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_DIV, NULL, NULL);
-        }
-        else if (strcmp("SIN", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_SIN, NULL, NULL);
-        }
-        else if (strcmp("COS", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_COS, NULL, NULL);
-        }
-        else if (strcmp("TG", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_TG, NULL, NULL);
-        }
-        else if (strcmp("CTG", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_CTG, NULL, NULL);
-        }
-        else if (strcmp("ARCSIN", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_ARCSIN, NULL, NULL);
-        }
-        else if (strcmp("ARCCOS", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_ARCCOS, NULL, NULL);
-        }
-        else if (strcmp("ARCTG", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_ARCTG, NULL, NULL);
-        }
-        else if (strcmp("ARCCTG", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_ARCCTG, NULL, NULL);
-        }
-        else if (strcmp("SH", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_SH, NULL, NULL);
-        }
-        else if (strcmp("CH", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_CH, NULL, NULL);
-        }
-        else if (strcmp("EXP", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_EXP, NULL, NULL);
-        }
-        else if (strcmp("POW", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_POW, NULL, NULL);
-        }
-        else if (strcmp("LOG", string) == 0) {
-            parent = create_node(TYPE_OP, FUNC_LOG, NULL, NULL);
-        }
-        else if (strcmp("x", string) == 0) {
-            parent = create_node(TYPE_VAR, VAR_X, NULL, NULL);
-        }
-        else {
-            parent = create_node(TYPE_NUM, atoi(string), NULL, NULL);
+
+        if (!is_comand) {
+
+            if (strcmp("x", string) == 0) {
+                    parent = create_node(TYPE_VAR, VAR_X, NULL, NULL);
+            }
+            else {
+                parent = create_node(TYPE_NUM, atoi(string), NULL, NULL);
+            }
         }
 
         free(string);
@@ -145,7 +110,7 @@ tree_node_t* read_tree(FILE* file) // подумать над тем чем от
         ungetc(ch, file);
 
         tree_node_t* child = read_tree(file);
-        if (is_op(parent) && (parent->val == FUNC_SIN || parent->val == FUNC_COS)) { // cringe
+        if (is_op(parent) && (list_of_funcs[num_of_comand].num_of_arguments == 1)) {
             link_right(parent, child);
         }
         else {

@@ -1,7 +1,5 @@
 #include "../include/diff.h"
 
-//TODO maybe someday array of_funcs
-
 tree_node_t* diff(tree_node_t* node)
 {
     assert(node);
@@ -19,38 +17,40 @@ tree_node_t* diff(tree_node_t* node)
         tree_node_t* right = copy_tree(node->right);
         tree_node_t* node_copy = copy_tree(node);
 
-        if (node->val == FUNC_MUL) {
-            return ADD(MUL(diff(left), right), MUL(diff(right), left));
-        }
-        else if (node->val == FUNC_ADD) {
-            return ADD(diff(left), diff(right));
-        }
-        else if (node->val == FUNC_SUB) {
-            return SUB(diff(left), diff(right));
-        }
-        else if (node->val == FUNC_DIV) {
-            tree_node_t* right1 = copy_tree(right);
-            tree_node_t* right2 = copy_tree(right);
-            return DIV(SUB(MUL(diff(left), right), MUL(diff(right), left)), MUL(right1, right2));
-        }
-        else if (node->val == FUNC_SIN) {
-            return MUL(COS(right), diff(right));
-        }
-        else if (node->val == FUNC_COS) {
-            return MUL(MUL(SIN(right), NUM(-1)), diff(right));
-        }
-        else if (node->val == FUNC_POW) {
-            if (is_var(node->left) && is_num(node->right)) {
-                return MUL(MUL(NUM(right->val), POW(left, right->val - 1)), diff(left));
+        switch (node->val) {
+            case FUNC_ADD:
+                return ADD(MUL(diff(left), right), MUL(diff(right), left));
+            case FUNC_SUB:
+                return SUB(diff(left), diff(right));
+            case FUNC_DIV: {
+                tree_node_t* right1 = copy_tree(right);
+                tree_node_t* right2 = copy_tree(right);
+                return DIV(SUB(MUL(diff(left), right), MUL(diff(right), left)), MUL(right1, right2));
             }
-            else if (is_num(node->left) && is_var(node->right)) {
-                return MUL(MUL(node_copy, LN(left)), diff(right));
+            case FUNC_MUL:
+                return ADD(MUL(diff(left), right), MUL(diff(right), left));
+            case FUNC_SIN:
+                return MUL(COS(right), diff(right));
+            case FUNC_COS:
+                return MUL(MUL(SIN(right), NUM(-1)), diff(right));
+            case FUNC_POW: {
+                if (is_var(node->left) && is_num(node->right)) {
+                    return MUL(MUL(NUM(right->val), POW(left, right->val - 1)), diff(left));
+                }
+                else if (is_num(node->left) && is_var(node->right)) {
+                    return MUL(MUL(node_copy, LN(left)), diff(right));
+                }
+                else if (is_var(node->left) && is_var(node->right)) {
+                    tree_node_t* right_new = copy_tree(right);
+                    tree_node_t* left_new = copy_tree(left);
+                    return MUL(node_copy, ADD(MUL(diff(left_new), LN(right)), MUL(left, DIV(diff(right_new), right))));
+                }
             }
-            else if (is_var(node->left) && is_var(node->right)) {
-                tree_node_t* right_new = copy_tree(right);
-                tree_node_t* left_new = copy_tree(left);
-                return MUL(node_copy, ADD(MUL(diff(left_new), LN(right)), MUL(left, DIV(diff(right_new), right))));
-            }
+                break;
+            default:
+                printf("Unknown comand\n");
+                printf("num of_comand: %d\n", node->val);
+                break;
         }
     }
 

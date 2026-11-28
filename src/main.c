@@ -69,7 +69,6 @@ int main(int argc, char* argv[])
     erase_all_neutral_elements(&root_diff_ptr);
     dump(root_diff);
 
-//TODO: normalni dump
     //
     fprintf(report, "$$");
 
@@ -87,6 +86,8 @@ int main(int argc, char* argv[])
     destroy_tree(root_diff);
     destroy_tree(root_copy);
     destroy_tree(root);
+
+    system("rm data/report.tex");
 }
 
 argv_state_t process_argv(int argc, char* argv[], const char** filename)

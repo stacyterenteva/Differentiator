@@ -38,29 +38,32 @@ enum func_num_t
 
 struct func_t
 {
-    func_num_t func;
+    func_num_t func_num;
     const char* func_name;
+    int num_of_arguments;
 };
 
+const int NUM_OF_FUNCS = 18;
+
 const func_t list_of_funcs[] = {
-    {FUNC_ADD, "+"},
-    {FUNC_SUB, "-"},
-    {FUNC_MUL, "*"},
-    {FUNC_DIV, "/"},
-    {FUNC_SIN, "SIN"},
-    {FUNC_COS, "COS"},
-    {FUNC_TG, "TG"},
-    {FUNC_CTG, "CTG"},
-    {FUNC_ARCSIN, "ARCSSIN"},
-    {FUNC_ARCCOS, "ARCCOS"},
-    {FUNC_ARCTG, "ARCTG"},
-    {FUNC_ARCCTG, "ARCCTG"},
-    {FUNC_SH, "SH"},
-    {FUNC_CH, "CH"},
-    {FUNC_EXP, "EXP"},
-    {FUNC_POW, "^"},
-    {FUNC_LOG, "LOG"},
-    {FUNC_LN, "ln"}
+    {FUNC_ADD, "+", 2},
+    {FUNC_SUB, "-", 2},
+    {FUNC_MUL, "*", 2},
+    {FUNC_DIV, "/", 2},
+    {FUNC_SIN, "SIN", 1},
+    {FUNC_COS, "COS", 1},
+    {FUNC_TG, "TG", 1},
+    {FUNC_CTG, "CTG", 1},
+    {FUNC_ARCSIN, "ARCSSIN", 1},
+    {FUNC_ARCCOS, "ARCCOS", 1},
+    {FUNC_ARCTG, "ARCTG", 1},
+    {FUNC_ARCCTG, "ARCCTG", 1},
+    {FUNC_SH, "SH", 1},
+    {FUNC_CH, "CH", 1},
+    {FUNC_EXP, "EXP", 1},
+    {FUNC_POW, "^", 2},
+    {FUNC_LOG, "LOG", 2},
+    {FUNC_LN, "ln", 1}
 };
 
 struct var_t
