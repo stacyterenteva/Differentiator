@@ -89,6 +89,5 @@ enum VARS {
 bool is_num(tree_node_t* node);
 bool is_var(tree_node_t* node);
 bool is_op(tree_node_t* node);
-bool is_neutral_one(tree_node_t* node, func_num_t operation, bool* is_left);
 
 #endif /* DSL_H */

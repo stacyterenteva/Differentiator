@@ -1,5 +1,7 @@
 #include "../include/diff.h"
 
+//TODO maybe someday array of_funcs
+
 tree_node_t* diff(tree_node_t* node)
 {
     assert(node);
@@ -131,14 +133,15 @@ void text_dump(tree_node_t* node, FILE* file)
     }
 }
 
-void erase_neutral_nodes(tree_node_t** node)
+int erase_neutral_nodes(tree_node_t** node)
 {
     bool is_num_in_left = true;
     tree_node_t* new_node = *node;
+    static int state_of_erase = 0;
 
-    //TODO is_neutral_node, plus zero is the same
-    if (is_neutral_one(*node, FUNC_MUL, &is_num_in_left) || is_neutral_one(*node, FUNC_POW, &is_num_in_left))
+    if (is_neutral_node(*node, &is_num_in_left))
     {
+        state_of_erase++;
         printf("in cond\n");
 
         assert((*node)->left);
@@ -159,16 +162,45 @@ void erase_neutral_nodes(tree_node_t** node)
     }
 
     if (new_node->left != NULL) {
-        printf("go to the left\n");
         erase_neutral_nodes(&(*node)->left);
     }
 
     if (new_node->right != NULL) {
-        printf("go to the left\n");
         erase_neutral_nodes(&(*node)->right);
     }
 
-    return;
+    return state_of_erase;
+}
+
+bool is_neutral_node(tree_node_t* node, bool* is_num_in_left)
+{
+
+    bool is_neutral_in_right = false;
+    bool is_neutral_in_left = false;
+
+    if (!is_op(node)) {
+        return false;
+    }
+    if (node->val == FUNC_MUL || node->val == FUNC_POW) {
+        is_neutral_in_right = is_num(node->right) && node->right->val == 1;
+        is_neutral_in_left = is_num(node->left) && node->left->val == 1;
+    }
+    else if (node->val == FUNC_SUB || node->val == FUNC_ADD) {
+        is_neutral_in_right = is_num(node->right) && node->right->val == 0;
+        is_neutral_in_left = is_num(node->left) && node->left->val == 0;
+    }
+
+    if (is_neutral_in_left) {
+        *is_num_in_left = true;
+        return true;
+    }
+
+    else if (is_neutral_in_right) {
+        *is_num_in_left = false;
+        return true;
+    }
+
+    return false;
 }
 
 
