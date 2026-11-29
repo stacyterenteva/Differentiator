@@ -72,7 +72,7 @@ tree_node_t* read_tree(FILE* file) // подумать над тем чем от
     int ch = fgetc(file);
 
     if (ch == '(') {
-        char* string = (char*) calloc(100, sizeof(char));
+        char* string = (char*) calloc(100, sizeof(char)); //FIXME magic num
         read_phrase(string, file);
 
         bool is_comand = false;
@@ -92,7 +92,7 @@ tree_node_t* read_tree(FILE* file) // подумать над тем чем от
         if (!is_comand) {
 
             if (strcmp("x", string) == 0) {
-                    parent = create_node(TYPE_VAR, VAR_X, NULL, NULL);
+                parent = create_node(TYPE_VAR, VAR_X, NULL, NULL);
             }
             else {
                 parent = create_node(TYPE_NUM, atoi(string), NULL, NULL);
@@ -204,7 +204,7 @@ void node_dump(tree_node_t* node, FILE* graph)
 
 //NOTE: магия
 
-void dump(tree_node_t* node)
+void dump(tree_node_t* node) // FIXME не относится к древу
 {
     assert(node);
 
@@ -226,7 +226,7 @@ void dump(tree_node_t* node)
     system(temp);
 }
 
-int read_phrase(char* string, FILE* file)
+int read_phrase(char* string, FILE* file) // к дереву не относится
 {
     assert(string);
     assert(file);

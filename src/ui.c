@@ -38,5 +38,73 @@ void write_end_of_file(FILE* report)
     fprintf(report, "\\end{document}\n");
 }
 
+void text_dump(tree_node_t* node, FILE* file) // точно зависит от дифференицрования? Или логично вынести?
+{
+    assert(node);
+
+    if (is_op(node) && node->val == FUNC_DIV) {
+        printf("DIV\n");
+        fprintf(file, "\\frac{");
+        text_dump(node->left, file);
+        fprintf(file, "}{");
+        text_dump(node->right, file);
+        fprintf(file, "}");
+        return;
+    }
+
+    else {
+
+        //fprintf(file, "(");
+        fprintf(file, " ");
+
+        if (node->left != NULL) {
+            text_dump(node->left, file);
+        }
+
+        switch (node->type) {
+            case TYPE_OP: {
+                if (node->val == FUNC_MUL) {
+                    fprintf(file, " \\cdot");
+                }
+
+                else if (node->val == FUNC_SIN) {
+                    fprintf(file, " \\sin");
+                }
+                else if (node->val == FUNC_COS) {
+                    fprintf(file, " \\cos");
+                }
+                else if (node->val == FUNC_TG) {
+                    fprintf(file, " \\tan");
+                }
+                else if (node->val == FUNC_LN) {
+                    fprintf(file, " \\ln");
+                }
+
+                else {
+                    fprintf(file, "%s", list_of_funcs[node->val].func_name);
+                }
+                break;
+            }
+            case TYPE_NUM: {
+                fprintf(file, "%d", node->val);
+                break;
+            }
+            case TYPE_VAR: {
+                fprintf(file, "%c", list_of_vars[node->val].var_name);
+                break;
+            }
+            default:
+                break;
+        }
+
+        if (node->right != NULL) {
+            text_dump(node->right, file);
+        }
+        //fprintf(file, ")");
+        fprintf(file, " ");
+        return;
+    }
+}
+
 
 

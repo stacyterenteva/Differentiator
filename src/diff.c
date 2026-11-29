@@ -13,37 +13,67 @@ tree_node_t* diff(tree_node_t* node)
     }
     else if (node->type == TYPE_OP) {
         // TODO: dsl for copy_tree(node->left)
-        tree_node_t* left = copy_tree(node->left);
-        tree_node_t* right = copy_tree(node->right);
-        tree_node_t* node_copy = copy_tree(node);
+         //FIXME надо ли явно закладываться на то, что обязательно используем копию? Если закладвыемся то как-то явно
+
+        tree_node_t* left = NULL;
+        tree_node_t* right = NULL;
 
         switch (node->val) {
             case FUNC_ADD:
+                left = copy_tree(node->left);
+                right = copy_tree(node->right);
+
                 return ADD(MUL(diff(left), right), MUL(diff(right), left));
             case FUNC_SUB:
-                return SUB(diff(left), diff(right));
+                left = copy_tree(node->left);
+                right = copy_tree(node->right);
+
+                return SUB(MUL(diff(left), right), MUL(diff(right), left));
             case FUNC_DIV: {
+                left = copy_tree(node->left);
+                right = copy_tree(node->right);
+
                 tree_node_t* right1 = copy_tree(right);
                 tree_node_t* right2 = copy_tree(right);
                 return DIV(SUB(MUL(diff(left), right), MUL(diff(right), left)), MUL(right1, right2));
             }
             case FUNC_MUL:
+                left = copy_tree(node->left);
+                right = copy_tree(node->right);
                 return ADD(MUL(diff(left), right), MUL(diff(right), left));
-            case FUNC_SIN:
+            case FUNC_SIN: {
+                right = copy_tree(node->right);
                 return MUL(COS(right), diff(right));
-            case FUNC_COS:
+            }
+            case FUNC_COS: {
+                right = copy_tree(node->right);
                 return MUL(MUL(SIN(right), NUM(-1)), diff(right));
+            }
             case FUNC_POW: {
+                right = copy_tree(node->right);
+                left = copy_tree(node->left);
+
                 if (is_var(node->left) && is_num(node->right)) {
-                    return MUL(MUL(NUM(right->val), POW(left, right->val - 1)), diff(left));
+                    return MUL(MUL(right, POW(left, right->val - 1)), diff(left));
                 }
                 else if (is_num(node->left) && is_var(node->right)) {
+                    right = copy_tree(node->right);
+                    left = copy_tree(node->left);
+
+                    tree_node_t* node_copy = copy_tree(node);
                     return MUL(MUL(node_copy, LN(left)), diff(right));
                 }
                 else if (is_var(node->left) && is_var(node->right)) {
-                    tree_node_t* right_new = copy_tree(right);
+                    right = copy_tree(node->right);
+                    left = copy_tree(node->left);
+
+                    tree_node_t* right1 = copy_tree(right);
+                    tree_node_t* right2 = copy_tree(right);
+
                     tree_node_t* left_new = copy_tree(left);
-                    return MUL(node_copy, ADD(MUL(diff(left_new), LN(right)), MUL(left, DIV(diff(right_new), right))));
+                    tree_node_t* node_copy = copy_tree(node);
+
+                    return MUL(node_copy, ADD(MUL(diff(left_new), LN(right1)), MUL(left, DIV(diff(right2), right))));
                 }
             }
                 break;
@@ -66,88 +96,26 @@ tree_node_t* count_num_tree(tree_node_t* node)
     if (
 } */
 
-void text_dump(tree_node_t* node, FILE* file)
-{
-    assert(node);
-
-    if (is_op(node) && node->val == FUNC_DIV) {
-        printf("DIV\n");
-        fprintf(file, "\\frac{");
-        text_dump(node->left, file);
-        fprintf(file, "}{");
-        text_dump(node->right, file);
-        fprintf(file, "}");
-        return;
-    }
-
-    else {
-
-        //fprintf(file, "(");
-        fprintf(file, " ");
-
-        if (node->left != NULL) {
-            text_dump(node->left, file);
-        }
-
-        switch (node->type) {
-            case TYPE_OP: {
-                if (node->val == FUNC_MUL) {
-                    fprintf(file, " \\cdot");
-                }
-
-                else if (node->val == FUNC_SIN) {
-                    fprintf(file, " \\sin");
-                }
-                else if (node->val == FUNC_COS) {
-                    fprintf(file, " \\cos");
-                }
-                else if (node->val == FUNC_TG) {
-                    fprintf(file, " \\tan");
-                }
-                else if (node->val == FUNC_LN) {
-                    fprintf(file, " \\ln");
-                }
-
-                else {
-                    fprintf(file, "%s", list_of_funcs[node->val].func_name);
-                }
-                break;
-            }
-            case TYPE_NUM: {
-                fprintf(file, "%d", node->val);
-                break;
-            }
-            case TYPE_VAR: {
-                fprintf(file, "%c", list_of_vars[node->val].var_name);
-                break;
-            }
-            default:
-                break;
-        }
-
-        if (node->right != NULL) {
-            text_dump(node->right, file);
-        }
-        //fprintf(file, ")");
-        fprintf(file, " ");
-        return;
-    }
-}
-
 int erase_neutral_nodes(tree_node_t** node)
 {
     bool is_num_in_left = true;
     tree_node_t* new_node = *node;
     static int state_of_erase = 0;
 
+    if (new_node->left != NULL) {
+        erase_neutral_nodes(&(*node)->left);
+    }
+
+    if (new_node->right != NULL) {
+        erase_neutral_nodes(&(*node)->right);
+    }
+
     if (is_neutral_node(*node, &is_num_in_left))
     {
         state_of_erase++;
-        printf("in cond\n");
 
         assert((*node)->left);
         assert((*node)->right);
-
 
         if (!is_num_in_left) {
             new_node = copy_tree((*node)->left);
@@ -156,18 +124,10 @@ int erase_neutral_nodes(tree_node_t** node)
             new_node = copy_tree((*node)->right);
         }
 
-        destroy_node((*node)->right);
-        destroy_node((*node)->left);
+        destroy_tree((*node)->right);
+        destroy_tree((*node)->left);
 
         *node = new_node;
-    }
-
-    if (new_node->left != NULL) {
-        erase_neutral_nodes(&(*node)->left);
-    }
-
-    if (new_node->right != NULL) {
-        erase_neutral_nodes(&(*node)->right);
     }
 
     return state_of_erase;
@@ -204,51 +164,12 @@ bool is_neutral_node(tree_node_t* node, bool* is_num_in_left)
     return false;
 }
 
-void erase_all_neutral_elements(tree_node_t*** root) {
-
-    int state_of_erase = 0;
-    while (true) {
-        int new_state_of_erase = erase_neutral_nodes(*root);
-
-        if (state_of_erase == new_state_of_erase) {
-            break;
-        }
-        state_of_erase = new_state_of_erase;
-    }
-}
-
-void count_all_num_nodes(tree_node_t*** root) {
-
-    int state_of_erase = 0;
-    while (true) {
-        int new_state_of_erase = count_num_nodes(*root);
-
-        if (state_of_erase == new_state_of_erase) {
-            break;
-        }
-        state_of_erase = new_state_of_erase;
-    }
-}
-
-
 int count_num_nodes(tree_node_t** node)
 {
     assert(node);
 
     tree_node_t* new_node = *node;
     static int state_of_erase = 0;
-
-    if (is_num_node(*node))
-    {
-        state_of_erase++;
-
-        new_node = NUM(count_node(*node));
-
-        destroy_node((*node)->right);
-        destroy_node((*node)->left);
-
-        *node = new_node;
-    }
 
     if (new_node->left != NULL) {
         count_num_nodes(&(*node)->left);
@@ -258,10 +179,30 @@ int count_num_nodes(tree_node_t** node)
         count_num_nodes(&(*node)->right);
     }
 
+    if (is_num_node(*node))
+    {
+        state_of_erase++;
+
+        int temp = count_node(*node);
+
+        new_node = NUM(temp);
+
+        // new_node->type = TYPE_NUM;
+        // new_node->val = temp;
+
+        printf("count_node = %d\n", temp);
+
+        destroy_node((*node)->right);
+        destroy_node((*node)->left);
+        destroy_node(*node);
+
+        *node = new_node;
+    }
+
     return state_of_erase;
 }
 
-bool is_num_node(tree_node_t* node)
+bool is_num_node(tree_node_t* node) // FIXME name
 {
     return is_op(node) && is_num(node->right) && is_num(node->left);
 }
@@ -304,6 +245,14 @@ int erase_special_nodes(tree_node_t** node)
     tree_node_t* new_node = *node;
     static int state_of_erase = 0;
 
+    if (new_node->left != NULL) {
+        erase_special_nodes(&(*node)->left);
+    }
+
+    if (new_node->right != NULL) {
+        erase_special_nodes(&(*node)->right);
+    }
+
     if (is_special_node(*node, &is_num_in_left, &is_zero_mul))
     {
         state_of_erase++;
@@ -319,18 +268,10 @@ int erase_special_nodes(tree_node_t** node)
             new_node = NUM(1);
         }
 
-        destroy_node((*node)->right);
-        destroy_node((*node)->left);
+        destroy_tree((*node)->right);
+        destroy_tree((*node)->left);
 
         *node = new_node;
-    }
-
-    if (new_node->left != NULL) {
-        erase_special_nodes(&(*node)->left);
-    }
-
-    if (new_node->right != NULL) {
-        erase_special_nodes(&(*node)->right);
     }
 
     return state_of_erase;
@@ -366,21 +307,6 @@ bool is_special_node(tree_node_t* node, bool* is_num_in_left, bool* is_zero_mul)
 
     return false;
 }
-
-void erase_all_special_nodes(tree_node_t*** root) {
-
-    int state_of_erase = 0;
-    while (true) {
-        int new_state_of_erase = erase_special_nodes(*root);
-
-        if (state_of_erase == new_state_of_erase) {
-            break;
-        }
-
-        state_of_erase = new_state_of_erase;
-    }
-}
-
 
 
 

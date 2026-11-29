@@ -33,7 +33,7 @@ int main(int argc, char* argv[])
     }
 
     FILE* report = open_file("data/report.tex", "a");
-    if (expression == NULL) {
+    if (report == NULL) {
         return 1;
     }
 
@@ -45,6 +45,9 @@ int main(int argc, char* argv[])
     fclose(expression);
 
     dump(root);
+
+    // count_num_nodes(&root);
+    // dump(root);
 
     fprintf(report, "$$");
 
@@ -58,21 +61,20 @@ int main(int argc, char* argv[])
     tree_node_t* root_diff = diff(root_copy);
     dump(root_diff);
 
-    tree_node_t** root_diff_ptr = &root_diff;
-
-    count_all_num_nodes(&root_diff_ptr);
+    count_num_nodes(&root_diff);
     dump(root_diff);
 
-    erase_all_special_nodes(&root_diff_ptr);
-    dump(root_diff);
+    //erase_special_nodes(&root_diff);
+    //dump(root_diff);
+//
 
-    erase_all_neutral_elements(&root_diff_ptr);
-    dump(root_diff);
+    // erase_neutral_nodes(&root_diff);
+    // dump(root_diff);
 
     //
     fprintf(report, "$$");
 
-    text_dump(root_diff, report);
+    // text_dump(root_diff, report);
 
     fprintf(report, "$$");
     fprintf(report, "\n\n");
