@@ -6,6 +6,8 @@
 #include "diff.h"
 #include "ui.h"
 
+const int MAX_NUM_OF_EXPRESSIONS = 100;
+
 enum argv_state_t
 {
     ARGV_STATE_SUCCESS,
@@ -19,6 +21,8 @@ void process_argv_state(argv_state_t state);
 
 int main(int argc, char* argv[])
 {
+
+    system("rm data/report.tex");
     const char* filename = NULL;
 
     argv_state_t filename_state = process_argv(argc, argv, &filename);
@@ -27,8 +31,8 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    FILE* expression = open_file(filename, "r");
-    if (expression == NULL) {
+    FILE* file_with_expression = open_file(filename, "r");
+    if (file_with_expression == NULL) {
         return 1;
     }
 
@@ -37,59 +41,67 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    char** array_of_expressions = (char**) calloc(MAX_NUM_OF_EXPRESSIONS, sizeof(char*));
+    int counter_of_expressions = 0;
+
     write_beginning_of_file(report);
 
-    tree_node_t* root = read_tree(expression);
-    assert(root);
+    tree_node_t* user_expression = read_tree(file_with_expression);
+    assert(user_expression);
 
-    fclose(expression);
+    fclose(file_with_expression);
 
-    dump(root);
+    dump(user_expression);
+    char* expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
+    text_dump(user_expression, expression_string);
+    array_of_expressions[counter_of_expressions++] = expression_string;
 
-    // count_num_nodes(&root);
-    // dump(root);
+    tree_node_t* user_expression_copy = copy_tree(user_expression);
 
-    fprintf(report, "$$");
+    tree_node_t* derivative = diff(user_expression_copy);
 
-    text_dump(root, report);
+    dump(derivative);
+    expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
+    text_dump(derivative, expression_string);
+    array_of_expressions[counter_of_expressions++] = expression_string;
 
-    fprintf(report, "$$");
-    fprintf(report, "\n\n");
+    count_num_nodes(&derivative);
 
-    tree_node_t* root_copy = copy_tree(root);
+    dump(derivative);
+    expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
+    text_dump(derivative, expression_string);
+    array_of_expressions[counter_of_expressions++] = expression_string;
 
-    tree_node_t* root_diff = diff(root_copy);
-    dump(root_diff);
+    erase_special_nodes(&derivative);
 
-    count_num_nodes(&root_diff);
-    dump(root_diff);
+    dump(derivative);
+    expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
+    text_dump(derivative, expression_string);
+    array_of_expressions[counter_of_expressions++] = expression_string;
 
-    //erase_special_nodes(&root_diff);
-    //dump(root_diff);
-//
+    erase_neutral_nodes(&derivative);
 
-    // erase_neutral_nodes(&root_diff);
-    // dump(root_diff);
+    dump(derivative);
+    expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
+    text_dump(derivative, expression_string);
+    array_of_expressions[counter_of_expressions++] = expression_string;
 
-    //
-    fprintf(report, "$$");
-
-    // text_dump(root_diff, report);
-
-    fprintf(report, "$$");
-    fprintf(report, "\n\n");
-    //
+    write_middle_of_file(report, array_of_expressions, counter_of_expressions);
 
     write_end_of_file(report);
 
     fclose(report);
     system("pdflatex data/report.tex");
 
-    destroy_tree(root_diff);
-    destroy_tree(root_copy);
-    destroy_tree(root);
+    destroy_tree(derivative);
+    destroy_tree(user_expression_copy);
+    destroy_tree(user_expression);
 
-    system("rm data/report.tex");
+    for (int i = 0; i < counter_of_expressions; i++)
+    {
+        free(array_of_expressions[i]);
+    }
+    free(array_of_expressions);
 }
 
 argv_state_t process_argv(int argc, char* argv[], const char** filename)

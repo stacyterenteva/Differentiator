@@ -44,7 +44,7 @@ void convert_into_text(tree_node_t* node, FILE* file)
             break;
         }
         case TYPE_VAR: {
-            fprintf(file, "<%c> ", list_of_vars[node->val].var_name);
+            fprintf(file, "<%s> ", list_of_vars[node->val].var_name);
             break;
         }
         default:
@@ -191,8 +191,8 @@ void node_dump(tree_node_t* node, FILE* graph)
             fprintf(graph, "    node%p [shape=square, style=filled, fillcolor=\"#05bfee\", label= %d];\n", node, node->val);
             break;
         case TYPE_VAR: {
-            char var = list_of_vars[node->val].var_name;
-            fprintf(graph, "    node%p [shape=invtriangle, style=filled, fillcolor=\"#ba0aae\", label= %c];\n", node, var);
+            const char* var = list_of_vars[node->val].var_name;
+            fprintf(graph, "    node%p [shape=invtriangle, style=filled, fillcolor=\"#ba0aae\", label= %s];\n", node, var);
             break;
         }
         default:

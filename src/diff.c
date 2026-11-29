@@ -40,13 +40,16 @@ tree_node_t* diff(tree_node_t* node)
             case FUNC_MUL:
                 left = copy_tree(node->left);
                 right = copy_tree(node->right);
+
                 return ADD(MUL(diff(left), right), MUL(diff(right), left));
             case FUNC_SIN: {
                 right = copy_tree(node->right);
+
                 return MUL(COS(right), diff(right));
             }
             case FUNC_COS: {
                 right = copy_tree(node->right);
+
                 return MUL(MUL(SIN(right), NUM(-1)), diff(right));
             }
             case FUNC_POW: {
@@ -59,21 +62,19 @@ tree_node_t* diff(tree_node_t* node)
                 else if (is_num(node->left) && is_var(node->right)) {
                     right = copy_tree(node->right);
                     left = copy_tree(node->left);
-
                     tree_node_t* node_copy = copy_tree(node);
+
                     return MUL(MUL(node_copy, LN(left)), diff(right));
                 }
                 else if (is_var(node->left) && is_var(node->right)) {
                     right = copy_tree(node->right);
                     left = copy_tree(node->left);
 
-                    tree_node_t* right1 = copy_tree(right);
-                    tree_node_t* right2 = copy_tree(right);
+                    tree_node_t* right_new = copy_tree(right);
 
-                    tree_node_t* left_new = copy_tree(left);
                     tree_node_t* node_copy = copy_tree(node);
-
-                    return MUL(node_copy, ADD(MUL(diff(left_new), LN(right1)), MUL(left, DIV(diff(right2), right))));
+//TODO pupupu
+                    return MUL(node_copy, ADD(MUL(diff(left), LN(right_new)), MUL(left, DIV(diff(right), right))));
                 }
             }
                 break;
@@ -86,15 +87,6 @@ tree_node_t* diff(tree_node_t* node)
 
     return NULL;
 }
-
-
-/*
-tree_node_t* count_num_tree(tree_node_t* node)
-{
-    assert(node);
-
-    if (
-} */
 
 int erase_neutral_nodes(tree_node_t** node)
 {
@@ -126,6 +118,7 @@ int erase_neutral_nodes(tree_node_t** node)
 
         destroy_tree((*node)->right);
         destroy_tree((*node)->left);
+        destroy_node(*node);
 
         *node = new_node;
     }
@@ -189,8 +182,6 @@ int count_num_nodes(tree_node_t** node)
 
         // new_node->type = TYPE_NUM;
         // new_node->val = temp;
-
-        printf("count_node = %d\n", temp);
 
         destroy_node((*node)->right);
         destroy_node((*node)->left);
@@ -270,6 +261,8 @@ int erase_special_nodes(tree_node_t** node)
 
         destroy_tree((*node)->right);
         destroy_tree((*node)->left);
+        destroy_node(*node);
+
 
         *node = new_node;
     }

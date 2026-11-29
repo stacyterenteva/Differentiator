@@ -1,4 +1,5 @@
 #include "ui.h"
+#include <stdlib.h>
 
 FILE* open_file(const char* filename, const char* mode)
 {
@@ -27,70 +28,68 @@ void write_beginning_of_file(FILE* report)
                    "\\section*{Test dump}\n\n");
 }
 
-/*
-void write_middle_of_file(FILE* report, array_of_trees)
-{
-    dump(array_of_trees);
-} */
-
 void write_end_of_file(FILE* report)
 {
     fprintf(report, "\\end{document}\n");
 }
 
-void text_dump(tree_node_t* node, FILE* file) // точно зависит от дифференицрования? Или логично вынести?
+void text_dump(tree_node_t* node, char* expression_string)
 {
     assert(node);
 
     if (is_op(node) && node->val == FUNC_DIV) {
-        printf("DIV\n");
-        fprintf(file, "\\frac{");
-        text_dump(node->left, file);
-        fprintf(file, "}{");
-        text_dump(node->right, file);
-        fprintf(file, "}");
+        strcat(expression_string, "\\frac{");
+        text_dump(node->left, expression_string);
+
+        strcat(expression_string, "}{");
+        text_dump(node->right, expression_string);
+
+        strcat(expression_string, "}");
         return;
     }
 
     else {
 
-        //fprintf(file, "(");
-        fprintf(file, " ");
+        //fprintf(file, "("))
+        strcat(expression_string, " ");
 
         if (node->left != NULL) {
-            text_dump(node->left, file);
+            text_dump(node->left, expression_string);
         }
 
         switch (node->type) {
             case TYPE_OP: {
                 if (node->val == FUNC_MUL) {
-                    fprintf(file, " \\cdot");
+                    strcat(expression_string, " \\cdot");
                 }
 
                 else if (node->val == FUNC_SIN) {
-                    fprintf(file, " \\sin");
+                     strcat(expression_string, " \\sin");
                 }
                 else if (node->val == FUNC_COS) {
-                    fprintf(file, " \\cos");
+                    strcat(expression_string, " \\cos");
                 }
                 else if (node->val == FUNC_TG) {
-                    fprintf(file, " \\tan");
+                    strcat(expression_string, " \\tan");
                 }
                 else if (node->val == FUNC_LN) {
-                    fprintf(file, " \\ln");
+                    strcat(expression_string, " \\ln");
                 }
 
                 else {
-                    fprintf(file, "%s", list_of_funcs[node->val].func_name);
+                    strcat(expression_string, list_of_funcs[node->val].func_name);
                 }
                 break;
             }
             case TYPE_NUM: {
-                fprintf(file, "%d", node->val);
+                char num_to_string[MAX_STRLEN] = {};
+                snprintf(num_to_string, MAX_STRLEN, "%d", node->val);
+
+                strcat(expression_string, num_to_string);
                 break;
             }
             case TYPE_VAR: {
-                fprintf(file, "%c", list_of_vars[node->val].var_name);
+                strcat(expression_string, list_of_vars[node->val].var_name);
                 break;
             }
             default:
@@ -98,11 +97,25 @@ void text_dump(tree_node_t* node, FILE* file) // точно зависит от 
         }
 
         if (node->right != NULL) {
-            text_dump(node->right, file);
+            text_dump(node->right, expression_string);
         }
-        //fprintf(file, ")");
-        fprintf(file, " ");
+        //fprintf(file, ")")
+        strcat(expression_string, " ");
         return;
+    }
+}
+
+
+
+void write_middle_of_file(FILE* report, char** array_of_trees, int counter_of_expressions)
+{
+    for (int i = 0; i < counter_of_expressions; i++) {
+        fprintf(report, "$$");
+
+        fprintf(report, "%s\n", array_of_trees[i]);
+
+        fprintf(report, "$$");
+        fprintf(report, "\n\n");
     }
 }
 

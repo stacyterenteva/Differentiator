@@ -68,17 +68,17 @@ const func_t list_of_funcs[] = {
 
 struct var_t
 {
-    char var_name;
+    const char* var_name;
     int var_num;
 };
 
 const var_t list_of_vars[] =
 {
-    {'x', 0},
-    {'y', 1},
-    {'z', 2},
-    {'u', 3},
-    {'v', 4}
+    {"x", 0},
+    {"y", 1},
+    {"z", 2},
+    {"u", 3},
+    {"v", 4}
 };
 
 enum VARS {
