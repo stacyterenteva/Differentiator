@@ -19,7 +19,7 @@ tree_node_t* diff(tree_node_t* node)
         tree_node_t* left = NULL;
         tree_node_t* right = NULL;
 
-        switch (node->val) {
+        switch ((int) node->val) {
             case FUNC_ADD:
                 left = copy_tree(node->left);
                 right = copy_tree(node->right);
@@ -81,7 +81,7 @@ tree_node_t* diff(tree_node_t* node)
                 break;
             default:
                 printf("Unknown comand\n");
-                printf("num of_comand: %d\n", node->val);
+                printf("num of_comand: %d\n", (int) node->val);
                 break;
         }
     }
@@ -136,13 +136,13 @@ bool is_neutral_node(tree_node_t* node, bool* is_num_in_left)
     if (!is_op(node)) {
         return false;
     }
-    if (node->val == FUNC_MUL || node->val == FUNC_POW) {
-        is_neutral_in_right = is_num(node->right) && node->right->val == 1;
-        is_neutral_in_left = is_num(node->left) && node->left->val == 1;
+    if ((int) node->val == FUNC_MUL || (int) node->val == FUNC_POW) {
+        is_neutral_in_right = is_num(node->right) && is_equal(node->right->val, 1);
+        is_neutral_in_left = is_num(node->left) && is_equal(node->left->val, 1);
     }
-    else if (node->val == FUNC_SUB || node->val == FUNC_ADD) {
-        is_neutral_in_right = is_num(node->right) && node->right->val == 0;
-        is_neutral_in_left = is_num(node->left) && node->left->val == 0;
+    else if ((int) node->val == FUNC_SUB || (int) node->val == FUNC_ADD) {
+        is_neutral_in_right = is_num(node->right) && is_equal(node->right->val, 0);
+        is_neutral_in_left = is_num(node->left) && is_equal(node->left->val, 0);
     }
 
     if (is_neutral_in_left) {
@@ -177,7 +177,7 @@ int count_constant_nodes(tree_node_t** node)
     {
         state_of_erase++;
 
-        int temp = count_node(*node);
+        double temp = count_node(*node);
 
         new_node = NUM(temp);
 
@@ -196,7 +196,7 @@ bool is_constant_node(tree_node_t* node)
     if (!is_op(node)) {
         return false;
     }
-    int num_of_arguments = list_of_funcs[node->val].num_of_arguments;
+    int num_of_arguments = list_of_funcs[(int) node->val].num_of_arguments;
     printf("num of argumentd = %d\n", num_of_arguments);
 
     bool condition_for_one_argument_funcs = (num_of_arguments == 1 && is_num(node->right));
@@ -206,7 +206,7 @@ bool is_constant_node(tree_node_t* node)
 
 }
 
-int count_node(tree_node_t* node)
+double count_node(tree_node_t* node)
 {
     assert(node);
 
@@ -214,10 +214,10 @@ int count_node(tree_node_t* node)
         return node->val;
     }
 
-    int num_of_arguments = list_of_funcs[node->val].num_of_arguments;
+    int num_of_arguments = list_of_funcs[(int) node->val].num_of_arguments;
 
     if ((num_of_arguments == 1 && is_num(node->right)) || (num_of_arguments == 2 && is_num(node->right) && is_num(node->left))) {
-        switch (node->val) {
+        switch ((int) node->val) {
             case FUNC_ADD:
                 return count_node(node->left) + count_node(node->right);
                 break;
@@ -294,15 +294,15 @@ bool is_special_node(tree_node_t* node, bool* is_num_in_left, bool* is_zero_mul)
     if (!is_op(node)) {
         return false;
     }
-    if (node->val == FUNC_MUL) {
-        if ((is_num(node->right) && node->right->val == 0) || (is_num(node->left) && node->left->val == 0)) {
+    if ((int) node->val == FUNC_MUL) {
+        if ((is_num(node->right) && is_equal(node->right->val, 0)) || (is_num(node->left) && is_equal(node->left->val, 0))) {
             *is_zero_mul = true;
             return true;
         }
     }
-    else if (node->val == FUNC_POW) {
-        is_neutral_in_right = is_num(node->right) && node->right->val == 0;
-        is_neutral_in_left = is_num(node->left) && node->left->val == 0;
+    else if ((int) node->val == FUNC_POW) {
+        is_neutral_in_right = is_num(node->right) && is_equal(node->right->val, 0);
+        is_neutral_in_left = is_num(node->left) && is_equal(node->left->val, 0);
     }
     if (is_neutral_in_left) {
         *is_num_in_left = true;
@@ -336,7 +336,7 @@ int factorial(int n)
     return n * factorial(n - 1);
 }
 
-void substitute_value(tree_node_t** func, int argument)
+void substitute_value(tree_node_t** func, double argument)
 {
 
     if ((*func)->left != NULL) {
@@ -354,20 +354,20 @@ void substitute_value(tree_node_t** func, int argument)
     return;
 }
 
-int count_func_value_without_copy(tree_node_t* func, int argument)
+double count_func_value_without_copy(tree_node_t* func, double argument)
 {
     substitute_value(&func, argument);
     dump(func);
 
     count_constant_nodes(&func);
 
-    int func_value = func->val;
+    double func_value = func->val;
     destroy_node(func);
 
     return func_value;
 }
 
-int count_func_value(tree_node_t* user_expression, int value)
+double count_func_value(tree_node_t* user_expression, double value)
 {
     tree_node_t* user_expression_copy = copy_tree(user_expression);
     value = count_func_value_without_copy(user_expression_copy, value);
@@ -385,11 +385,18 @@ tree_node_t* arrange_in_row(tree_node_t* func, int n)
 
     else {
         tree_node_t* n_derivate = take_n_derivative(func, n - 1);
-        int n_derivate_value = count_func_value(n_derivate, 0);
+        double n_derivate_value = count_func_value(n_derivate, 0);
         destroy_tree(n_derivate);
 
         return ADD(arrange_in_row(func, n - 1), MUL(DIV(NUM(n_derivate_value), NUM(factorial(n - 1))), POW(VAR(0), n - 1)));
     }
+}
+
+
+//TODO: new file for common funcs
+bool is_equal(double a, double b)
+{
+    return (fabs(a - b) < EPS);
 }
 
 

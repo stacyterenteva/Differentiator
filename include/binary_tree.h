@@ -19,7 +19,7 @@ enum TYPE
 struct tree_node_t
 {
     TYPE type;
-    int val;
+    double val;
     tree_node_t* left;
     tree_node_t* right;
 };
@@ -29,7 +29,7 @@ struct tree_t
     tree_node_t root;
 };
 
-tree_node_t* create_node(TYPE type, int val, tree_node_t* left, tree_node_t* right);
+tree_node_t* create_node(TYPE type, double val, tree_node_t* left, tree_node_t* right);
 void destroy_tree(tree_node_t* root);
 void destroy_node(tree_node_t* node);
 

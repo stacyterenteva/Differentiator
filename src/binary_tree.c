@@ -17,7 +17,7 @@ void link_left(tree_node_t* parent, tree_node_t* child)
     parent->left = child;
 }
 
-tree_node_t* create_node(TYPE type, int val, tree_node_t* left, tree_node_t* right)
+tree_node_t* create_node(TYPE type, double val, tree_node_t* left, tree_node_t* right)
 {
     tree_node_t* node = (tree_node_t*) calloc(1, sizeof(tree_node_t));
     *node = {.type = type, .val = val, .left = left, .right = right};
@@ -36,15 +36,15 @@ void convert_into_text(tree_node_t* node, FILE* file)
 
     switch (node->type) {
         case TYPE_OP: {
-            fprintf(file, "<%s> ", list_of_funcs[node->val].func_name);
+            fprintf(file, "<%s> ", list_of_funcs[(int) node->val].func_name);
             break;
         }
         case TYPE_NUM: {
-            fprintf(file, "<%d> ", node->val);
+            fprintf(file, "<%lg> ", node->val);
             break;
         }
         case TYPE_VAR: {
-            fprintf(file, "<%s> ", list_of_vars[node->val].var_name);
+            fprintf(file, "<%s> ", list_of_vars[(int) node->val].var_name);
             break;
         }
         default:
@@ -183,15 +183,15 @@ void node_dump(tree_node_t* node, FILE* graph)
 
     switch (node->type) {
         case TYPE_OP: {
-            const char* op = list_of_funcs[node->val].func_name;
+            const char* op = list_of_funcs[(int) node->val].func_name;
             fprintf(graph, "    node%p [shape=circle, style=filled, fillcolor=\"#dbef2a\", label = \"%s\"];\n", node, op);
             break;
         }
         case TYPE_NUM:
-            fprintf(graph, "    node%p [shape=square, style=filled, fillcolor=\"#05bfee\", label= %d];\n", node, node->val);
+            fprintf(graph, "    node%p [shape=square, style=filled, fillcolor=\"#05bfee\", label= %lg];\n", node, node->val);
             break;
         case TYPE_VAR: {
-            const char* var = list_of_vars[node->val].var_name;
+            const char* var = list_of_vars[(int) node->val].var_name;
             fprintf(graph, "    node%p [shape=invtriangle, style=filled, fillcolor=\"#ba0aae\", label= %s];\n", node, var);
             break;
         }

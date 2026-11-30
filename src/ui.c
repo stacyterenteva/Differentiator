@@ -37,7 +37,7 @@ void text_dump(tree_node_t* node, char* expression_string)
 {
     assert(node);
 
-    if (is_op(node) && node->val == FUNC_DIV) {
+    if (is_op(node) && (int) node->val == FUNC_DIV) {
         strcat(expression_string, "\\frac{");
         text_dump(node->left, expression_string);
 
@@ -59,37 +59,37 @@ void text_dump(tree_node_t* node, char* expression_string)
 
         switch (node->type) {
             case TYPE_OP: {
-                if (node->val == FUNC_MUL) {
+                if ((int) node->val == FUNC_MUL) {
                     strcat(expression_string, " \\cdot");
                 }
 
-                else if (node->val == FUNC_SIN) {
+                else if ((int) node->val == FUNC_SIN) {
                      strcat(expression_string, " \\sin");
                 }
-                else if (node->val == FUNC_COS) {
+                else if ((int) node->val == FUNC_COS) {
                     strcat(expression_string, " \\cos");
                 }
-                else if (node->val == FUNC_TG) {
+                else if ((int) node->val == FUNC_TG) {
                     strcat(expression_string, " \\tan");
                 }
-                else if (node->val == FUNC_LN) {
+                else if ((int) node->val == FUNC_LN) {
                     strcat(expression_string, " \\ln");
                 }
 
                 else {
-                    strcat(expression_string, list_of_funcs[node->val].func_name);
+                    strcat(expression_string, list_of_funcs[(int) node->val].func_name);
                 }
                 break;
             }
             case TYPE_NUM: {
                 char num_to_string[MAX_STRLEN] = {};
-                snprintf(num_to_string, MAX_STRLEN, "%d", node->val);
+                snprintf(num_to_string, MAX_STRLEN, "%lg", node->val);
 
                 strcat(expression_string, num_to_string);
                 break;
             }
             case TYPE_VAR: {
-                strcat(expression_string, list_of_vars[node->val].var_name);
+                strcat(expression_string, list_of_vars[(int) node->val].var_name);
                 break;
             }
             default:

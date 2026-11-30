@@ -6,6 +6,11 @@
 #include "diff.h"
 #include "ui.h"
 
+//TODO: значение числовых узлов union
+//TODO: режимы для дифференцирования и разложения в ряд
+//TODO: красивый dump
+//TODO: maybe графики
+
 const int MAX_NUM_OF_EXPRESSIONS = 100;
 
 enum argv_state_t
