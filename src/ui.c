@@ -119,5 +119,37 @@ void write_middle_of_file(FILE* report, char** array_of_trees, int counter_of_ex
     }
 }
 
+void ai_moment() {
+    int phrase_number = rand() % 8;
+    switch(phrase_number) {
+        case 0:
+            printf("Это очень красивые коэффициенты)\n");
+            break;
+        case 1:
+            printf("RTRTRTRTRTRTRT\n");
+            break;
+        case 2:
+            printf("Это очень красивые коэффициенты)\n");
+            break;
+        case 3:
+            printf("У вас определенно есть вкус в числах!\n");
+            break;
+        case 4:
+            printf("Сейчас решим это интереснейшее уравнение\n");
+            break;
+        case 5:
+            printf("У вас определенно есть вкус в числах!\n");
+            break;
+        case 6:
+            printf("Сейчас решим это интереснейшее уравнение\n");
+            break;
+        case 7:
+            printf("Это очень красивые коэффициенты)\n");
+            break;
+        default:
+            assert(0);
+    }
+}
+
 
 

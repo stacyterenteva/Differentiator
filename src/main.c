@@ -58,6 +58,13 @@ int main(int argc, char* argv[])
 
     tree_node_t* user_expression_copy = copy_tree(user_expression);
 
+    tree_node_t* n_derivative = take_n_derivative(user_expression_copy, 3);
+    dump(n_derivative);
+    expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
+    text_dump(user_expression_copy, expression_string);
+    array_of_expressions[counter_of_expressions++] = expression_string;
+
+/*/
     tree_node_t* derivative = diff(user_expression_copy);
 
     dump(derivative);
@@ -65,7 +72,7 @@ int main(int argc, char* argv[])
     text_dump(derivative, expression_string);
     array_of_expressions[counter_of_expressions++] = expression_string;
 
-    count_num_nodes(&derivative);
+    count_constant_nodes(&derivative);
 
     dump(derivative);
     expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
@@ -81,11 +88,14 @@ int main(int argc, char* argv[])
 
     erase_neutral_nodes(&derivative);
 
+// NOTE: какую-нибудь обёртку, наверное, возможно сделать больщую строку вместо array_of_expressions
     dump(derivative);
     expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
     text_dump(derivative, expression_string);
     array_of_expressions[counter_of_expressions++] = expression_string;
+//
 
+*/
     write_middle_of_file(report, array_of_expressions, counter_of_expressions);
 
     write_end_of_file(report);
@@ -93,7 +103,7 @@ int main(int argc, char* argv[])
     fclose(report);
     system("pdflatex data/report.tex");
 
-    destroy_tree(derivative);
+    //destroy_tree(derivative);
     destroy_tree(user_expression_copy);
     destroy_tree(user_expression);
 

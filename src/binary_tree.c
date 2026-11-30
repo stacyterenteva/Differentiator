@@ -263,7 +263,9 @@ void destroy_tree(tree_node_t* root)
 
 void destroy_node(tree_node_t* node)
 {
-    assert(node);
+    if (node == NULL) {
+        return;
+    }
 
     free(node);
     node = NULL;

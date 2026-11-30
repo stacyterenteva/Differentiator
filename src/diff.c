@@ -1,4 +1,5 @@
 #include "../include/diff.h"
+#include <math.h>
 
 tree_node_t* diff(tree_node_t* node)
 {
@@ -157,7 +158,7 @@ bool is_neutral_node(tree_node_t* node, bool* is_num_in_left)
     return false;
 }
 
-int count_num_nodes(tree_node_t** node)
+int count_constant_nodes(tree_node_t** node)
 {
     assert(node);
 
@@ -165,23 +166,20 @@ int count_num_nodes(tree_node_t** node)
     static int state_of_erase = 0;
 
     if (new_node->left != NULL) {
-        count_num_nodes(&(*node)->left);
+        count_constant_nodes(&(*node)->left);
     }
 
     if (new_node->right != NULL) {
-        count_num_nodes(&(*node)->right);
+        count_constant_nodes(&(*node)->right);
     }
 
-    if (is_num_node(*node))
+    if (is_constant_node(*node))
     {
         state_of_erase++;
 
         int temp = count_node(*node);
 
         new_node = NUM(temp);
-
-        // new_node->type = TYPE_NUM;
-        // new_node->val = temp;
 
         destroy_node((*node)->right);
         destroy_node((*node)->left);
@@ -193,9 +191,19 @@ int count_num_nodes(tree_node_t** node)
     return state_of_erase;
 }
 
-bool is_num_node(tree_node_t* node) // FIXME name
+bool is_constant_node(tree_node_t* node)
 {
-    return is_op(node) && is_num(node->right) && is_num(node->left);
+    if (!is_op(node)) {
+        return false;
+    }
+    int num_of_arguments = list_of_funcs[node->val].num_of_arguments;
+    printf("num of argumentd = %d\n", num_of_arguments);
+
+    bool condition_for_one_argument_funcs = (num_of_arguments == 1 && is_num(node->right));
+    bool condition_for_two_argument_funcs = (num_of_arguments == 2 && is_num(node->right) && is_num(node->left));
+
+    return condition_for_one_argument_funcs || condition_for_two_argument_funcs;
+
 }
 
 int count_node(tree_node_t* node)
@@ -206,7 +214,9 @@ int count_node(tree_node_t* node)
         return node->val;
     }
 
-    else if (is_op(node) && is_num(node->left) && is_num(node->right)) {
+    int num_of_arguments = list_of_funcs[node->val].num_of_arguments;
+
+    if ((num_of_arguments == 1 && is_num(node->right)) || (num_of_arguments == 2 && is_num(node->right) && is_num(node->left))) {
         switch (node->val) {
             case FUNC_ADD:
                 return count_node(node->left) + count_node(node->right);
@@ -220,6 +230,11 @@ int count_node(tree_node_t* node)
             case FUNC_DIV:
                 return count_node(node->left) / count_node(node->right);
                 break;
+            case FUNC_SIN:
+                //FIXME union or do smth with double
+                return (int) sin(count_node(node->right));
+            case FUNC_COS:
+                return (int) cos(count_node(node->right));
             default:
                 printf("Unknown comand: %d\n", node->type);
                 break;
@@ -299,6 +314,82 @@ bool is_special_node(tree_node_t* node, bool* is_num_in_left, bool* is_zero_mul)
     }
 
     return false;
+}
+
+tree_node_t* take_n_derivative(tree_node_t* root, int n)
+{
+    for (int i = 0; i < n; i++) {
+        root = diff(root);
+        count_constant_nodes(&root);
+        erase_special_nodes(&root);
+        erase_neutral_nodes(&root);
+    }
+    return root;
+}
+
+int factorial(int n)
+{
+    if (n == 1) {
+        return 1;
+    }
+
+    return n * factorial(n - 1);
+}
+
+void substitute_value(tree_node_t** func, int argument)
+{
+
+    if ((*func)->left != NULL) {
+        substitute_value(&(*func)->left, argument);
+    }
+    if ((*func)->right != NULL) {
+        substitute_value(&(*func)->right, argument);
+    }
+
+    if ((*func)->type == TYPE_VAR) {
+        (*func)->type = TYPE_NUM;
+        (*func)->val = argument;
+    }
+
+    return;
+}
+
+int count_func_value_without_copy(tree_node_t* func, int argument)
+{
+    substitute_value(&func, argument);
+    dump(func);
+
+    count_constant_nodes(&func);
+
+    int func_value = func->val;
+    destroy_node(func);
+
+    return func_value;
+}
+
+int count_func_value(tree_node_t* user_expression, int value)
+{
+    tree_node_t* user_expression_copy = copy_tree(user_expression);
+    value = count_func_value_without_copy(user_expression_copy, value);
+
+    return value;
+}
+
+tree_node_t* arrange_in_row(tree_node_t* func, int n)
+{
+    assert(func);
+
+    if (n == 1) {
+        return NUM(count_func_value(func, 0));
+    }
+
+    else {
+        tree_node_t* n_derivate = take_n_derivative(func, n - 1);
+        int n_derivate_value = count_func_value(n_derivate, 0);
+        destroy_tree(n_derivate);
+
+        return ADD(arrange_in_row(func, n - 1), MUL(DIV(NUM(n_derivate_value), NUM(factorial(n - 1))), POW(VAR(0), n - 1)));
+    }
 }
 
 
