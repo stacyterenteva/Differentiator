@@ -1,4 +1,4 @@
-#include "../include/diff.h"
+#include "diff.h"
 #include <math.h>
 
 tree_node_t* diff(tree_node_t* node)
@@ -197,7 +197,7 @@ bool is_constant_node(tree_node_t* node)
         return false;
     }
     int num_of_arguments = list_of_funcs[(int) node->val].num_of_arguments;
-    printf("num of argumentd = %d\n", num_of_arguments);
+
 
     bool condition_for_one_argument_funcs = (num_of_arguments == 1 && is_num(node->right));
     bool condition_for_two_argument_funcs = (num_of_arguments == 2 && is_num(node->right) && is_num(node->left));
@@ -318,13 +318,18 @@ bool is_special_node(tree_node_t* node, bool* is_num_in_left, bool* is_zero_mul)
 
 tree_node_t* take_n_derivative(tree_node_t* root, int n)
 {
+    tree_node_t* diff_root = copy_tree(root);
     for (int i = 0; i < n; i++) {
-        root = diff(root);
-        count_constant_nodes(&root);
-        erase_special_nodes(&root);
-        erase_neutral_nodes(&root);
+        tree_node_t* temp = diff(diff_root);
+        destroy_tree(diff_root);
+
+        diff_root = temp;
+
+        count_constant_nodes(&diff_root);
+        erase_special_nodes(&diff_root);
+        erase_neutral_nodes(&diff_root);
     }
-    return root;
+    return diff_root;
 }
 
 int factorial(int n)
@@ -357,7 +362,6 @@ void substitute_value(tree_node_t** func, double argument)
 double count_func_value_without_copy(tree_node_t* func, double argument)
 {
     substitute_value(&func, argument);
-    dump(func);
 
     count_constant_nodes(&func);
 

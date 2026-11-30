@@ -1,4 +1,4 @@
-#include "../include/dsl.h"
+#include "dsl.h"
 
 bool is_op(tree_node_t* node) {
     return node->type == TYPE_OP;

@@ -151,5 +151,66 @@ void ai_moment() {
     }
 }
 
+argv_state_t process_argv(int argc, char* argv[], const char** filename, differentiator_mode_t* mode)
+{
+    if (argc < 1) {
+        return ARGV_STATE_NO_ARGUMENTS;
+    }
+
+    else if (argc == 2) {
+        *filename = argv[1];
+        if (strcmp(*filename, "--help") == 0) {
+            return ARGV_STATE_HELP;
+        }
+    }
+    else if (argc == 3) {
+        *filename = argv[1];
+        *mode = (differentiator_mode_t) atoi(argv[2]);
+
+        if (*mode != 1 && *mode != 2) {
+            return ARGV_STATE_WRONG_ARGUMENT;
+        }
+    }
+    else {
+        return ARGV_STATE_TOO_MANY_ARGUMENTS;
+    }
+
+    return ARGV_STATE_SUCCESS;
+}
+
+void process_argv_state(argv_state_t state)
+{
+    if (state == ARGV_STATE_NO_ARGUMENTS) {
+        printf("Error: no arguments\n");
+        printf("Enter --help to find out the correct input format\n");
+
+        return;
+    }
+    else if (state == ARGV_STATE_TOO_MANY_ARGUMENTS) {
+        printf("Error: too many arguments\n");
+        printf("Enter --help to find out the correct input format\n");
+
+        return;
+    }
+    else if (state == ARGV_STATE_WRONG_ARGUMENT) {
+        printf("Error: wrong mode argument\n");
+        printf("You can choose only 1 or 2\n");
+        printf("Enter --help to get more information\n");
+
+        return;
+    }
+    else {
+        printf("Create a file with expression you want to differentiate\n");
+        printf("Our program has 2 modes:\n\n");
+
+        printf("1 - differentiation\n");
+        printf("2 - series expansion\n\n");
+
+        printf("Run the program by entering: ./diff.exe <your file> <mode>\n");
+
+        return;
+    }
+}
+
 
 

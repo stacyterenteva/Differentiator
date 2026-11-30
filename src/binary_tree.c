@@ -1,5 +1,5 @@
-#include "../include/binary_tree.h"
-#include "../include/dsl.h"
+#include "binary_tree.h"
+#include "dsl.h"
 
 const int MAX_OP_LEN = 10;
 
