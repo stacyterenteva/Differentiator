@@ -5,10 +5,13 @@
 #include "dsl.h"
 #include "diff.h"
 #include "ui.h"
+#include "transformations.h"
+#include "row.h"
 
-//TODO: режимы для дифференцирования и разложения в ряд
 //TODO: красивый dump
 //TODO: maybe графики
+//TODO: скобочки в dump
+//TODO: обертка для разложения в ряд сразу с упрощением
 
 const int MAX_NUM_OF_EXPRESSIONS = 100;
 
@@ -95,17 +98,28 @@ int main(int argc, char* argv[])
         case MODE_SERIES: {
             tree_node_t* user_expression_copy = copy_tree(user_expression);
 
-            tree_node_t* polynom = arrange_in_row(user_expression_copy, 8);
+            tree_node_t* polynom = arrange_in_row(user_expression_copy, 7);
             dump(polynom);
 
-            count_constant_nodes(&polynom);
-            dump(polynom);
+            //expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
+            //text_dump(polynom, expression_string);
+            //array_of_expressions[counter_of_expressions++] = expression_string;
+
+            //count_constant_nodes(&polynom);
+
+            //expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
+            //text_dump(polynom, expression_string);
+            //array_of_expressions[counter_of_expressions++] = expression_string;
 
             erase_special_nodes(&polynom);
             dump(polynom);
 
             erase_neutral_nodes(&polynom);
             dump(polynom);
+
+            expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
+            text_dump(polynom, expression_string);
+            array_of_expressions[counter_of_expressions++] = expression_string;
 
             destroy_tree(polynom);
             destroy_tree(user_expression_copy);

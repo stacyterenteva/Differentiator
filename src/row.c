@@ -1,0 +1,23 @@
+#include "row.h"
+
+tree_node_t* arrange_in_row(tree_node_t* func, int n)
+{
+    assert(func);
+
+    if (n == 1) {
+        return NUM(count_func_value(func, 0));
+    }
+
+    else {
+        tree_node_t* n_derivate = take_n_derivative(func, n - 1);
+        double n_derivate_value = count_func_value(n_derivate, 0);
+        destroy_tree(n_derivate);
+
+        if (n_derivate_value >= 0) {
+            return ADD(arrange_in_row(func, n - 1), MUL(DIV(NUM(n_derivate_value), FACTORIAL(NUM(n - 1))), POW(VAR(0), n - 1)));
+        }
+        else {
+            return SUB(arrange_in_row(func, n - 1), MUL(DIV(NUM(n_derivate_value * (-1)), FACTORIAL(NUM(n - 1))), POW(VAR(0), n - 1)));
+        }
+    }
+}

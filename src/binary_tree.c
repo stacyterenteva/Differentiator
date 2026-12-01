@@ -1,5 +1,6 @@
 #include "binary_tree.h"
 #include "dsl.h"
+#include "common_funcs.h"
 
 const int MAX_OP_LEN = 10;
 
@@ -224,25 +225,6 @@ void dump(tree_node_t* node) // FIXME не относится к древу
     char temp[100] = {};
     snprintf(temp, 100, "dot -Tsvg dump/graph%d.dot -o dump/graph%d.svg", counter, counter);
     system(temp);
-}
-
-int read_phrase(char* string, FILE* file) // к дереву не относится
-{
-    assert(string);
-    assert(file);
-
-    int ch = fgetc(file);
-    if (ch != '<') {
-        return 1;
-    }
-
-    ch = fgetc(file);
-    for (int i = 0; i == MAX_STRLEN - 1 || ch != '>'; i++) {
-        string[i] = (char) ch;
-        ch = fgetc(file);
-    }
-
-    return 0;
 }
 
 void destroy_tree(tree_node_t* root)

@@ -6,6 +6,7 @@
 
 #include "binary_tree.h"
 #include "dsl.h"
+#include "common_funcs.h"
 
 const int MAX_EXPRESSION_LEN = 150;
 

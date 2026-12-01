@@ -75,7 +75,9 @@ void text_dump(tree_node_t* node, char* expression_string)
                 else if ((int) node->val == FUNC_LN) {
                     strcat(expression_string, " \\ln");
                 }
-
+                else if ((int) node->val == FUNC_FACTORIAL) {
+                    strcat(expression_string, "!");
+                }
                 else {
                     strcat(expression_string, list_of_funcs[(int) node->val].func_name);
                 }
@@ -149,6 +151,10 @@ void ai_moment() {
         default:
             assert(0);
     }
+}
+
+void plot_graph(tree_node_t* expression)
+{
 }
 
 argv_state_t process_argv(int argc, char* argv[], const char** filename, differentiator_mode_t* mode)

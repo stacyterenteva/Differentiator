@@ -13,6 +13,7 @@
 #define POW(val1, val2) create_node(TYPE_OP, FUNC_POW, val1, NUM(val2))
 #define LOG(val1, val2) create_node(TYPE_OP, FUNC_LOG, val1, val2)
 #define LN(val1) create_node(TYPE_OP, FUNC_LN, NULL, val1)
+#define FACTORIAL(val1) create_node(TYPE_OP, FUNC_FACTORIAL, val1, NULL)
 
 enum func_num_t
 {
@@ -33,7 +34,8 @@ enum func_num_t
     FUNC_EXP,
     FUNC_POW,
     FUNC_LOG,
-    FUNC_LN
+    FUNC_LN,
+    FUNC_FACTORIAL
 };
 
 struct func_t
@@ -43,7 +45,6 @@ struct func_t
     int num_of_arguments;
 };
 
-const int NUM_OF_FUNCS = 18;
 
 const func_t list_of_funcs[] = {
     {FUNC_ADD, "+", 2},
@@ -63,8 +64,11 @@ const func_t list_of_funcs[] = {
     {FUNC_EXP, "EXP", 1},
     {FUNC_POW, "^", 2},
     {FUNC_LOG, "LOG", 2},
-    {FUNC_LN, "ln", 1}
+    {FUNC_LN, "ln", 1},
+    {FUNC_FACTORIAL, "!", 1}
 };
+
+const int NUM_OF_FUNCS = sizeof(list_of_funcs) / sizeof(func_t);
 
 struct var_t
 {
