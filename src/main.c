@@ -8,17 +8,14 @@
 #include "transformations.h"
 #include "row.h"
 
-//TODO: красивый dump
+//TODO: добавить все функции, используя указатели на функции
 //TODO: maybe графики
 //TODO: скобочки в dump
 //TODO: обертка для разложения в ряд сразу с упрощением
 
-const int MAX_NUM_OF_EXPRESSIONS = 100;
-
 
 int main(int argc, char* argv[])
 {
-    system("rm data/report.tex");
     const char* filename = NULL;
     differentiator_mode_t mode = MODE_DIFF;
 
@@ -33,13 +30,12 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    FILE* report = open_file("data/report.tex", "a");
+    FILE* report = open_file("data/report.tex", "w");
     if (report == NULL) {
         return 1;
     }
 
-    char** array_of_expressions = (char**) calloc(MAX_NUM_OF_EXPRESSIONS, sizeof(char*));
-    int counter_of_expressions = 0;
+    char dump_string[MAX_SIZE_OF_DUMP] = {};
 
     write_beginning_of_file(report);
 
@@ -49,47 +45,27 @@ int main(int argc, char* argv[])
     fclose(file_with_expression);
 
     dump(user_expression);
-    char* expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
-    text_dump(user_expression, expression_string);
-    array_of_expressions[counter_of_expressions++] = expression_string;
+    text_dump_tex(user_expression, dump_string);
 
     switch (mode) {
         case MODE_DIFF: {
             tree_node_t* user_expression_copy = copy_tree(user_expression);
 
-            expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
-            text_dump(user_expression_copy, expression_string);
-            array_of_expressions[counter_of_expressions++] = expression_string;
-
             tree_node_t* derivative = diff(user_expression_copy);
-
             dump(derivative);
-            expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
-            text_dump(derivative, expression_string);
-            array_of_expressions[counter_of_expressions++] = expression_string;
+            text_dump_tex(derivative, dump_string);
 
             count_constant_nodes(&derivative);
-
             dump(derivative);
-            expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
-            text_dump(derivative, expression_string);
-            array_of_expressions[counter_of_expressions++] = expression_string;
+            text_dump_tex(derivative, dump_string);
 
             erase_special_nodes(&derivative);
-
             dump(derivative);
-            expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
-            text_dump(derivative, expression_string);
-            array_of_expressions[counter_of_expressions++] = expression_string;
+            text_dump_tex(derivative, dump_string);
 
             erase_neutral_nodes(&derivative);
-
-            //NOTE: какую-нибудь обёртку, наверное, возможно сделать большую строку вместо array_of_expressions
             dump(derivative);
-            expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
-            text_dump(derivative, expression_string);
-            array_of_expressions[counter_of_expressions++] = expression_string;
-            //
+            text_dump_tex(derivative, dump_string);
 
             destroy_tree(derivative);
             destroy_tree(user_expression_copy);
@@ -101,25 +77,13 @@ int main(int argc, char* argv[])
             tree_node_t* polynom = arrange_in_row(user_expression_copy, 7);
             dump(polynom);
 
-            //expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
-            //text_dump(polynom, expression_string);
-            //array_of_expressions[counter_of_expressions++] = expression_string;
-
-            //count_constant_nodes(&polynom);
-
-            //expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
-            //text_dump(polynom, expression_string);
-            //array_of_expressions[counter_of_expressions++] = expression_string;
-
             erase_special_nodes(&polynom);
             dump(polynom);
 
             erase_neutral_nodes(&polynom);
             dump(polynom);
 
-            expression_string = (char*) calloc(MAX_EXPRESSION_LEN, sizeof(char));
-            text_dump(polynom, expression_string);
-            array_of_expressions[counter_of_expressions++] = expression_string;
+            text_dump_tex(polynom, dump_string);
 
             destroy_tree(polynom);
             destroy_tree(user_expression_copy);
@@ -131,7 +95,7 @@ int main(int argc, char* argv[])
             break;
     }
 
-    write_middle_of_file(report, array_of_expressions, counter_of_expressions);
+    write_middle_of_file(report, dump_string);
 
     write_end_of_file(report);
 
@@ -139,10 +103,5 @@ int main(int argc, char* argv[])
     system("pdflatex data/report.tex");
 
     destroy_tree(user_expression);
-    for (int i = 0; i < counter_of_expressions; i++)
-    {
-        free(array_of_expressions[i]);
-    }
-    free(array_of_expressions);
 }
 

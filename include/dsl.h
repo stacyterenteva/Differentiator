@@ -43,17 +43,18 @@ struct func_t
     func_num_t func_num;
     const char* func_name;
     int num_of_arguments;
+    const char* name_for_tex;
 };
 
 
 const func_t list_of_funcs[] = {
     {FUNC_ADD, "+", 2},
     {FUNC_SUB, "-", 2},
-    {FUNC_MUL, "*", 2},
+    {FUNC_MUL, "*", 2,  "\\cdot"},
     {FUNC_DIV, "/", 2},
-    {FUNC_SIN, "SIN", 1},
-    {FUNC_COS, "COS", 1},
-    {FUNC_TG, "TG", 1},
+    {FUNC_SIN, "SIN", 1, " \\sin"},
+    {FUNC_COS, "COS", 1, " \\cos"},
+    {FUNC_TG, "TG", 1, " \\tan"},
     {FUNC_CTG, "CTG", 1},
     {FUNC_ARCSIN, "ARCSSIN", 1},
     {FUNC_ARCCOS, "ARCCOS", 1},

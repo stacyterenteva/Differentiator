@@ -9,6 +9,8 @@
 #include "common_funcs.h"
 
 const int MAX_EXPRESSION_LEN = 150;
+const int MAX_NUM_OF_EXPRESSIONS = 100;
+const int MAX_SIZE_OF_DUMP = 3000;
 
 enum argv_state_t
 {
@@ -28,10 +30,11 @@ enum differentiator_mode_t
 FILE* open_file(const char* filename, const char* mode);
 
 void write_beginning_of_file(FILE* report);
-void write_middle_of_file(FILE* report, char** array_of_trees, int counter_of_expressions);
+void write_middle_of_file(FILE* report, char* dump_string);
 void write_end_of_file(FILE* report);
 
-void text_dump(tree_node_t* node, char* expression_string);
+void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2);
+void text_dump_tex(tree_node_t* node, char* expression_string);
 
 argv_state_t process_argv(int argc, char* argv[], const char** filename, differentiator_mode_t* mode);
 void process_argv_state(argv_state_t state);

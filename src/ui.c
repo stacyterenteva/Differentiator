@@ -33,16 +33,16 @@ void write_end_of_file(FILE* report)
     fprintf(report, "\\end{document}\n");
 }
 
-void text_dump(tree_node_t* node, char* expression_string)
+void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2)
 {
     assert(node);
 
     if (is_op(node) && (int) node->val == FUNC_DIV) {
         strcat(expression_string, "\\frac{");
-        text_dump(node->left, expression_string);
+        text_dump(node->left, expression_string, divider1, divider2);
 
         strcat(expression_string, "}{");
-        text_dump(node->right, expression_string);
+        text_dump(node->right, expression_string, divider1, divider2);
 
         strcat(expression_string, "}");
         return;
@@ -50,11 +50,11 @@ void text_dump(tree_node_t* node, char* expression_string)
 
     else {
 
-        //fprintf(file, "("))
-        strcat(expression_string, " ");
+        //fprintf(file, "(")
+        strcat(expression_string, divider1);
 
         if (node->left != NULL) {
-            text_dump(node->left, expression_string);
+            text_dump(node->left, expression_string, divider1, divider2);
         }
 
         switch (node->type) {
@@ -99,26 +99,19 @@ void text_dump(tree_node_t* node, char* expression_string)
         }
 
         if (node->right != NULL) {
-            text_dump(node->right, expression_string);
+            text_dump(node->right, expression_string, divider1, divider2);
         }
         //fprintf(file, ")")
-        strcat(expression_string, " ");
+        strcat(expression_string, divider2);
         return;
     }
 }
 
 
 
-void write_middle_of_file(FILE* report, char** array_of_trees, int counter_of_expressions)
+void write_middle_of_file(FILE* report, char* dump_string)
 {
-    for (int i = 0; i < counter_of_expressions; i++) {
-        fprintf(report, "$$");
-
-        fprintf(report, "%s\n", array_of_trees[i]);
-
-        fprintf(report, "$$");
-        fprintf(report, "\n\n");
-    }
+    fwrite(dump_string, sizeof(char), strlen(dump_string), report);
 }
 
 void ai_moment() {
@@ -216,6 +209,13 @@ void process_argv_state(argv_state_t state)
 
         return;
     }
+}
+
+void text_dump_tex(tree_node_t* node, char* expression_string)
+{
+    strcat(expression_string, "$$");
+    text_dump(node, expression_string, "(", ")");
+    strcat(expression_string, "$$\n\n");
 }
 
 
