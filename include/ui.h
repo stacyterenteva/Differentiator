@@ -21,6 +21,11 @@ enum argv_state_t
     ARGV_STATE_WRONG_ARGUMENT
 };
 
+enum dump_mode_t {
+    TEX_DUMP,
+    GRAPH_DUMP
+};
+
 enum differentiator_mode_t
 {
     MODE_DIFF = 1,
@@ -33,10 +38,12 @@ void write_beginning_of_file(FILE* report);
 void write_middle_of_file(FILE* report, char* dump_string);
 void write_end_of_file(FILE* report);
 
-void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2);
+void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2, dump_mode_t mode);
 void text_dump_tex(tree_node_t* node, char* expression_string);
 
 argv_state_t process_argv(int argc, char* argv[], const char** filename, differentiator_mode_t* mode);
 void process_argv_state(argv_state_t state);
+
+char* plot_graph(tree_node_t* expression);
 
 #endif /* UI_H */

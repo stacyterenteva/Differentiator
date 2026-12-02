@@ -157,10 +157,14 @@ double count_node(tree_node_t* node)
 
 int erase_special_nodes(tree_node_t** node)
 {
+    assert(node);
+
     bool is_num_in_left = true;
     bool is_zero_mul = true;
     tree_node_t* new_node = *node;
     static int state_of_erase = 0;
+
+    assert(new_node);
 
     if (new_node->left != NULL) {
         erase_special_nodes(&(*node)->left);
@@ -198,7 +202,7 @@ int erase_special_nodes(tree_node_t** node)
 
 bool is_special_node(tree_node_t* node, bool* is_num_in_left, bool* is_zero_mul)
 {
-
+// TODO: assert
     bool is_neutral_in_right = false;
     bool is_neutral_in_left = false;
 

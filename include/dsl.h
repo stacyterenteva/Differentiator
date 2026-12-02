@@ -14,6 +14,8 @@
 #define LOG(val1, val2) create_node(TYPE_OP, FUNC_LOG, val1, val2)
 #define LN(val1) create_node(TYPE_OP, FUNC_LN, NULL, val1)
 #define FACTORIAL(val1) create_node(TYPE_OP, FUNC_FACTORIAL, val1, NULL)
+#define CH(val1) create_node(TYPE_OP, FUNC_CH, NULL, val1)
+#define SH(val1) create_node(TYPE_OP, FUNC_SH, NULL, val1)
 
 enum func_num_t
 {
@@ -48,25 +50,25 @@ struct func_t
 
 
 const func_t list_of_funcs[] = {
-    {FUNC_ADD, "+", 2},
-    {FUNC_SUB, "-", 2},
-    {FUNC_MUL, "*", 2,  "\\cdot"},
-    {FUNC_DIV, "/", 2},
-    {FUNC_SIN, "SIN", 1, " \\sin"},
-    {FUNC_COS, "COS", 1, " \\cos"},
-    {FUNC_TG, "TG", 1, " \\tan"},
-    {FUNC_CTG, "CTG", 1},
-    {FUNC_ARCSIN, "ARCSSIN", 1},
-    {FUNC_ARCCOS, "ARCCOS", 1},
-    {FUNC_ARCTG, "ARCTG", 1},
-    {FUNC_ARCCTG, "ARCCTG", 1},
-    {FUNC_SH, "SH", 1},
-    {FUNC_CH, "CH", 1},
-    {FUNC_EXP, "EXP", 1},
-    {FUNC_POW, "^", 2},
-    {FUNC_LOG, "LOG", 2},
-    {FUNC_LN, "ln", 1},
-    {FUNC_FACTORIAL, "!", 1}
+    {FUNC_ADD,       "+",       2, "+"},
+    {FUNC_SUB,       "-",       2, "-"},
+    {FUNC_MUL,       "*",       2, " \\cdot"},
+    {FUNC_DIV,       "/",       2, "\\frac{"},
+    {FUNC_SIN,       "sin",     1, " \\sin"},
+    {FUNC_COS,       "cos",     1, " \\cos"},
+    {FUNC_TG,        "tg",      1, " \\tan"},
+    {FUNC_CTG,       "ctg",     1, " \\cot"},
+    {FUNC_ARCSIN,    "arcsin",  1, " \\arcsin"},
+    {FUNC_ARCCOS,    "arccos",  1, " \\arccos"},
+    {FUNC_ARCTG,     "arctg",   1, " \\arctan"},
+    {FUNC_ARCCTG,    "arcctg",  1, " \\arccot"},
+    {FUNC_SH,        "sh",      1, " \\sinh"},
+    {FUNC_CH,        "ch",      1, " \\cosh"},
+    {FUNC_EXP,       "exp",     1, " \\exp"},
+    {FUNC_POW,       "^",       2, "^"},
+    {FUNC_LOG,       "log",     2, " \\log_"},
+    {FUNC_LN,        "ln",      1, " \\ln"},
+    {FUNC_FACTORIAL, "!",       1, "!"}
 };
 
 const int NUM_OF_FUNCS = sizeof(list_of_funcs) / sizeof(func_t);
@@ -77,6 +79,8 @@ struct var_t
     int var_num;
 };
 
+
+//TODO dynamic amount var
 const var_t list_of_vars[] =
 {
     {"x", 0},
@@ -86,6 +90,7 @@ const var_t list_of_vars[] =
     {"v", 4}
 };
 
+//TODO: use enum
 enum VARS {
     VAR_X,
     VAR_Y,

@@ -17,10 +17,19 @@ enum TYPE
 struct tree_node_t
 {
     TYPE type;
-    double val;
+    double val; // TODO: union or simple structs
     tree_node_t* left;
     tree_node_t* right;
 };
+
+//TODO:
+/*
+union TEST
+{
+    enum func_num_t operand;
+    double number;
+    enum VARS varilable;
+};  */
 
 struct tree_t
 {

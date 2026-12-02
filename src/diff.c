@@ -15,7 +15,7 @@ tree_node_t* diff(tree_node_t* node)
     }
     else if (node->type == TYPE_OP) {
         // TODO: dsl for copy_tree(node->left)
-         //FIXME надо ли явно закладываться на то, что обязательно используем копию? Если закладвыемся то как-то явно
+        //TODO: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
         tree_node_t* left = NULL;
         tree_node_t* right = NULL;
@@ -25,12 +25,12 @@ tree_node_t* diff(tree_node_t* node)
                 left = copy_tree(node->left);
                 right = copy_tree(node->right);
 
-                return ADD(MUL(diff(left), right), MUL(diff(right), left));
+                return ADD(diff(left), diff(right));
             case FUNC_SUB:
                 left = copy_tree(node->left);
                 right = copy_tree(node->right);
 
-                return SUB(MUL(diff(left), right), MUL(diff(right), left));
+                return SUB(diff(left), diff(right));
             case FUNC_DIV: {
                 left = copy_tree(node->left);
                 right = copy_tree(node->right);
@@ -78,6 +78,53 @@ tree_node_t* diff(tree_node_t* node)
 //TODO pupupu
                     return MUL(node_copy, ADD(MUL(diff(left), LN(right_new)), MUL(left, DIV(diff(right), right))));
                 }
+                break;
+            }
+            case FUNC_SH: {
+                right = copy_tree(node->right);
+
+                return MUL(CH(right), diff(right));
+            }
+            case FUNC_CH:{
+                right = copy_tree(node->right);
+
+                return MUL(SH(right), diff(right));
+            }
+            case FUNC_ARCSIN: {
+                right = copy_tree(node->right);
+
+                return MUL(DIV(NUM(1), POW(SUB(NUM(1), POW(right, 2)), 0.5)), diff(right));
+            }
+            case FUNC_ARCCOS: {
+                right = copy_tree(node->right);
+
+                return MUL(NUM(-1), MUL(DIV(NUM(1), POW(SUB(NUM(1), POW(right, 2)), 0.5)), diff(right)));
+            }
+            case FUNC_LOG: {
+
+                if (is_num(node->left) && is_var(node->right)) {
+                    right = copy_tree(node->right);
+                    left = copy_tree(node->left);
+                    tree_node_t* node_copy = copy_tree(node);
+
+                    return DIV(MUL(node_copy, LN(left)), diff(right));
+                }
+                /*
+                else if (is_var(node->left) && is_num(node->right)) {
+                    right = copy_tree(node->right);
+                    left = copy_tree(node->left);
+                    return MUL(MUL(right, POW(left, right->val - 1)), diff(left));
+                }
+                else if (is_var(node->left) && is_var(node->right)) {
+                    right = copy_tree(node->right);
+                    left = copy_tree(node->left);
+
+                    tree_node_t* right_new = copy_tree(right);
+
+                    tree_node_t* node_copy = copy_tree(node);
+
+                    return MUL(node_copy, ADD(MUL(diff(left), LN(right_new)), MUL(left, DIV(diff(right), right))));
+                } */
             }
                 break;
             default:
@@ -93,6 +140,8 @@ tree_node_t* diff(tree_node_t* node)
 
 tree_node_t* take_n_derivative(tree_node_t* root, int n)
 {
+    assert(root);
+
     tree_node_t* diff_root = copy_tree(root);
     for (int i = 0; i < n; i++) {
         tree_node_t* temp = diff(diff_root);

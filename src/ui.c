@@ -23,6 +23,8 @@ void write_beginning_of_file(FILE* report)
                    "\\usepackage[left=2.5cm, right=2.5cm, top=2cm, bottom=2cm]{geometry}\n"
                    "\\usepackage{amsmath}\n"
                    "\\usepackage{parskip}\n\n"
+                   "\\usepackage{graphicx}\n"
+                   "\\graphicspath{{data/}}\n"
 
                    "\\begin{document}\n"
                    "\\section*{Test dump}\n\n");
@@ -33,16 +35,16 @@ void write_end_of_file(FILE* report)
     fprintf(report, "\\end{document}\n");
 }
 
-void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2)
+void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2, dump_mode_t mode)
 {
     assert(node);
 
-    if (is_op(node) && (int) node->val == FUNC_DIV) {
+    if (is_op(node) && (int) node->val == FUNC_DIV && mode == TEX_DUMP) {
         strcat(expression_string, "\\frac{");
-        text_dump(node->left, expression_string, divider1, divider2);
+        text_dump(node->left, expression_string, divider1, divider2, mode);
 
         strcat(expression_string, "}{");
-        text_dump(node->right, expression_string, divider1, divider2);
+        text_dump(node->right, expression_string, divider1, divider2, mode);
 
         strcat(expression_string, "}");
         return;
@@ -54,38 +56,30 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
         strcat(expression_string, divider1);
 
         if (node->left != NULL) {
-            text_dump(node->left, expression_string, divider1, divider2);
+            text_dump(node->left, expression_string, divider1, divider2, mode);
         }
 
         switch (node->type) {
-            case TYPE_OP: {
-                if ((int) node->val == FUNC_MUL) {
-                    strcat(expression_string, " \\cdot");
-                }
-
-                else if ((int) node->val == FUNC_SIN) {
-                     strcat(expression_string, " \\sin");
-                }
-                else if ((int) node->val == FUNC_COS) {
-                    strcat(expression_string, " \\cos");
-                }
-                else if ((int) node->val == FUNC_TG) {
-                    strcat(expression_string, " \\tan");
-                }
-                else if ((int) node->val == FUNC_LN) {
-                    strcat(expression_string, " \\ln");
-                }
-                else if ((int) node->val == FUNC_FACTORIAL) {
-                    strcat(expression_string, "!");
-                }
-                else {
-                    strcat(expression_string, list_of_funcs[(int) node->val].func_name);
-                }
-                break;
+                case TYPE_OP: {
+                    if (mode == TEX_DUMP) {
+                        strcat(expression_string, list_of_funcs[(int) node->val].name_for_tex);
+                    }
+                    if (mode == GRAPH_DUMP) {
+                        if (node->val == FUNC_POW) {
+                            strcat(expression_string, "**");
+                        }
+                        else
+                            strcat(expression_string, list_of_funcs[(int) node->val].func_name);
+                    }
+                    break;
             }
             case TYPE_NUM: {
                 char num_to_string[MAX_STRLEN] = {};
-                snprintf(num_to_string, MAX_STRLEN, "%lg", node->val);
+
+                if (mode == GRAPH_DUMP) {
+                    snprintf(num_to_string, MAX_STRLEN, "%lf", node->val);
+                }
+                    snprintf(num_to_string, MAX_STRLEN, "%lg", node->val);
 
                 strcat(expression_string, num_to_string);
                 break;
@@ -99,7 +93,7 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
         }
 
         if (node->right != NULL) {
-            text_dump(node->right, expression_string, divider1, divider2);
+            text_dump(node->right, expression_string, divider1, divider2, mode);
         }
         //fprintf(file, ")")
         strcat(expression_string, divider2);
@@ -146,8 +140,38 @@ void ai_moment() {
     }
 }
 
-void plot_graph(tree_node_t* expression)
+
+char* plot_graph(tree_node_t* expression)
 {
+    static int file_counter = 0;
+    file_counter++;
+
+    char* file_name = (char*) calloc(MAX_STRLEN, sizeof(char));
+    snprintf(file_name, MAX_STRLEN, "data/graph%d.pdf", file_counter);
+
+    FILE* graph = fopen("graph.gp", "w");
+
+    fprintf(graph, "set encoding utf8\n"
+                   "set terminal pdfcairo size 8,5 enhanced color font \"Sans,12\"\n"
+                   "set output \"%s\"\n"
+                   "set border 3 lw 1.5\n"
+                   "set tics nomirror\n"
+                   "set grid lc rgb \"#e0e0e0\" lw 1\n"
+                   "set zeroaxis lc rgb \"#aaaaaa\" lw 1 dt 2\n"
+                   "set yrange [-1.15:1.15]\n"
+                   "set linetype 1 lc rgb \"#1d4ed8\" lw 2.5\n"
+                   "unset key\n"
+                   "plot", file_name);
+
+    char expression_string[MAX_STRLEN] = {};
+    text_dump(expression, expression_string, "(", ")", GRAPH_DUMP);
+
+    fprintf(graph, expression_string);
+    fclose(graph);
+
+    system("gnuplot graph.gp");
+
+    return file_name;
 }
 
 argv_state_t process_argv(int argc, char* argv[], const char** filename, differentiator_mode_t* mode)
@@ -213,8 +237,12 @@ void process_argv_state(argv_state_t state)
 
 void text_dump_tex(tree_node_t* node, char* expression_string)
 {
+
+    assert(node);
+    assert(expression_string);
+
     strcat(expression_string, "$$");
-    text_dump(node, expression_string, "(", ")");
+    text_dump(node, expression_string, " ", " ", TEX_DUMP);
     strcat(expression_string, "$$\n\n");
 }
 
