@@ -1,6 +1,13 @@
 #include "ui.h"
 #include <stdlib.h>
 
+//pupupup2 (error if it situated in ui.h //NOTE
+const char* graph_string_f = "\\begin{figure}[h]\n"
+                              "\\centering\n"
+                              "\\includegraphics[width=0.8\\textwidth]{%s}\n"
+                              "\\end{figure}\n\n";
+
+
 FILE* open_file(const char* filename, const char* mode)
 {
     assert(filename);
@@ -14,7 +21,7 @@ FILE* open_file(const char* filename, const char* mode)
     return file;
 }
 
-void write_beginning_of_file(FILE* report)
+void write_header_of_file(FILE* report)
 {
     fprintf(report, "\\documentclass[12pt, a4paper]{article}\n"
                    "\\usepackage[utf8]{inputenc}\n"
@@ -50,6 +57,16 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
         return;
     }
 
+    if (is_op(node) && (int) node->val == FUNC_FACTORIAL && mode == GRAPH_DUMP) {
+        char factorial_string[MAX_STRLEN] = {};
+        snprintf(factorial_string, MAX_STRLEN, "%d", factorial(node->left->val));
+        strcat(expression_string, factorial_string);
+
+        node = node->left;
+
+        //text_dump(node->left, expression_string, divider1, divider2, mode);
+    }
+
     else {
 
         //fprintf(file, "(")
@@ -65,9 +82,15 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
                         strcat(expression_string, list_of_funcs[(int) node->val].name_for_tex);
                     }
                     if (mode == GRAPH_DUMP) {
-                        if (node->val == FUNC_POW) {
+                        if ((int) node->val == FUNC_POW) {
                             strcat(expression_string, "**");
-                        }
+                        } /*
+                        else if ((int) node->val == FUNC_FACTORIAL) {
+                            char factorial_string[MAX_STRLEN] = {};
+                            snprintf(factorial_string, MAX_STRLEN, "%d!", factorial(node->left->val));
+                            strcat(expression_string, factorial_string);
+                            node = node->left;
+                        } */
                         else
                             strcat(expression_string, list_of_funcs[(int) node->val].func_name);
                     }
@@ -79,7 +102,9 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
                 if (mode == GRAPH_DUMP) {
                     snprintf(num_to_string, MAX_STRLEN, "%lf", node->val);
                 }
+                else {
                     snprintf(num_to_string, MAX_STRLEN, "%lg", node->val);
+                }
 
                 strcat(expression_string, num_to_string);
                 break;
@@ -244,6 +269,15 @@ void text_dump_tex(tree_node_t* node, char* expression_string)
     strcat(expression_string, "$$");
     text_dump(node, expression_string, " ", " ", TEX_DUMP);
     strcat(expression_string, "$$\n\n");
+}
+
+void draw_graph(tree_node_t* user_expression, char* dump_string)
+{
+    char* file_name = plot_graph(user_expression);
+    char graph_string[MAX_STRLEN] = {};
+    snprintf(graph_string, MAX_STRLEN, graph_string_f, file_name);
+    strcat(dump_string, graph_string);
+    free(file_name);
 }
 
 

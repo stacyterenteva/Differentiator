@@ -7,15 +7,19 @@ const int MAX_OP_LEN = 10;
 void link_right(tree_node_t* parent, tree_node_t* child)
 {
     assert(parent);
+    assert(child);
 
     parent->right = child;
+    child->parent = parent;
 }
 
 void link_left(tree_node_t* parent, tree_node_t* child)
 {
     assert(parent);
+    assert(child);
 
     parent->left = child;
+    child->parent = parent;
 }
 
 tree_node_t* create_node(TYPE type, double val, tree_node_t* left, tree_node_t* right)
@@ -163,13 +167,13 @@ void node_dump(tree_node_t* node, FILE* graph)
 
     switch (node->type) {
         case TYPE_OP:
-            fprintf(graph, "    node%p [shape=Mrecord, style=filled, fillcolor=\"#ba0aae\", color=\"#250228\", label=\"{ptr = %p | val = %d | type = %s | {left = %p | right = %p}}\"];\n", node, node, node->val, "OP",  node->left, node->right);
+            fprintf(graph, "    node%p [shape=Mrecord, style=filled, fillcolor=\"#ba0aae\", color=\"#250228\", label=\"{ptr = %p | val = %lg | type = %s | {left = %p | right = %p | parent = %p}}\"];\n", node, node, node->val, "OP",  node->left, node->right, node->parent);
             break;
         case TYPE_NUM:
-            fprintf(graph, "    node%p [shape=Mrecord, style=filled, fillcolor=\"#ba0aae\", color=\"#250228\", label=\"{ptr = %p | val = %d | type = %s | {left = %p | right = %p}}\"];\n", node, node, node->val, "NUM",  node->left, node->right);
+            fprintf(graph, "    node%p [shape=Mrecord, style=filled, fillcolor=\"#ba0aae\", color=\"#250228\", label=\"{ptr = %p | val = %lg | type = %s | {left = %p | right = %p | parent = %p}}\"];\n", node, node, node->val, "NUM",  node->left, node->right, node->parent);
             break;
         case TYPE_VAR:
-            fprintf(graph, "    node%p [shape=Mrecord, style=filled, fillcolor=\"#ba0aae\", color=\"#250228\", label=\"{ptr = %p | val = %d | type = %s | {left = %p | right = %p}}\"];\n", node, node, node->val, "VAR",  node->left, node->right);
+            fprintf(graph, "    node%p [shape=Mrecord, style=filled, fillcolor=\"#ba0aae\", color=\"#250228\", label=\"{ptr = %p | val = %lg | type = %s | {left = %p | right = %p | parent = %p}}\"];\n", node, node, node->val, "VAR",  node->left, node->right, node->parent);
             break;
         default:
             break;
@@ -202,8 +206,6 @@ void node_dump(tree_node_t* node, FILE* graph)
 }
 
 #endif
-
-//NOTE: магия
 
 void dump(tree_node_t* node) // FIXME не относится к древу
 {

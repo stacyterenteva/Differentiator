@@ -1,0 +1,75 @@
+#include "modes.h"
+
+void do_mode_diff(tree_node_t* user_expression, char* dump_string, FILE* report)
+{
+    tree_node_t* user_expression_copy = copy_tree(user_expression);
+
+    tree_node_t* derivative = diff(user_expression_copy);
+    dump(derivative);
+    text_dump_tex(derivative, dump_string);
+
+    int is_transformation_done = count_constant_nodes(&derivative);
+
+    if (is_transformation_done) {
+        dump(derivative);
+        text_dump_tex(derivative, dump_string);
+        }
+
+        is_transformation_done = erase_special_nodes(&derivative);
+        if (is_transformation_done) {
+            dump(derivative);
+            text_dump_tex(derivative, dump_string);
+        }
+
+        is_transformation_done = erase_neutral_nodes(&derivative);
+        if (is_transformation_done) {
+            dump(derivative);
+            text_dump_tex(derivative, dump_string);
+        }
+
+        draw_graph(derivative, dump_string);
+        destroy_tree(derivative);
+        destroy_tree(user_expression_copy);
+
+    write_middle_of_file(report, dump_string);
+
+    write_end_of_file(report);
+
+    fclose(report);
+    system("pdflatex data/report.tex");
+
+    system("xdg-open \"report.pdf\"");
+
+}
+
+void do_mode_series(tree_node_t* user_expression, char* dump_string, FILE* report )
+{
+    tree_node_t* user_expression_copy = copy_tree(user_expression);
+
+    for (int i = 1; i < 7; i++) { // constant
+        tree_node_t* polynom = arrange_in_row(user_expression_copy, i); //name
+        dump(polynom);
+
+        erase_special_nodes(&polynom);
+        dump(polynom);
+
+        erase_neutral_nodes(&polynom);
+        dump(polynom);
+
+        text_dump_tex(polynom, dump_string);
+        draw_graph(polynom, dump_string);
+
+        destroy_tree(polynom);
+    }
+
+    destroy_tree(user_expression_copy);
+
+    write_middle_of_file(report, dump_string);
+
+    write_end_of_file(report);
+
+    fclose(report);
+    system("pdflatex data/report.tex");
+
+    system("xdg-open \"report.pdf\"");
+}

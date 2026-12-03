@@ -34,7 +34,7 @@ enum differentiator_mode_t
 
 FILE* open_file(const char* filename, const char* mode);
 
-void write_beginning_of_file(FILE* report);
+void write_header_of_file(FILE* report);
 void write_middle_of_file(FILE* report, char* dump_string);
 void write_end_of_file(FILE* report);
 
@@ -45,5 +45,6 @@ argv_state_t process_argv(int argc, char* argv[], const char** filename, differe
 void process_argv_state(argv_state_t state);
 
 char* plot_graph(tree_node_t* expression);
+void draw_graph(tree_node_t* user_expression, char* dump_string);
 
 #endif /* UI_H */

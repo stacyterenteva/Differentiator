@@ -9,7 +9,7 @@ const int SLEEP_TIME_FOR_SLOW_PRINT = 40;
 const int MAX_STRLEN = 100;
 
 bool is_equal(double a, double b);
-long long int factorial(int n);
+int factorial(int n);
 
 int read_phrase(char* string, FILE* file);
 void clean_buf();

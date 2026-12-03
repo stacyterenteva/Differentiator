@@ -55,7 +55,7 @@ int read_phrase(char* string, FILE* file)
     return 0;
 }
 
-long long int factorial(int n)
+int factorial(int n)
 {
     if (n == 1) {
         return 1;

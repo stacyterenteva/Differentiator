@@ -110,7 +110,7 @@ bool is_constant_node(tree_node_t* node)
     int num_of_arguments = list_of_funcs[(int) node->val].num_of_arguments;
 
 
-    bool condition_for_one_argument_funcs = (num_of_arguments == 1 && is_num(node->right));
+    bool condition_for_one_argument_funcs = ((int) node->val != FUNC_FACTORIAL && num_of_arguments == 1 && is_num(node->right));
     bool condition_for_two_argument_funcs = (num_of_arguments == 2 && is_num(node->right) && is_num(node->left));
 
     return condition_for_one_argument_funcs || condition_for_two_argument_funcs;
@@ -142,12 +142,13 @@ double count_node(tree_node_t* node)
                 return count_node(node->left) / count_node(node->right);
                 break;
             case FUNC_SIN:
-                //FIXME union or do smth with double
-                return (int) sin(count_node(node->right));
+                return sin(count_node(node->right));
             case FUNC_COS:
-                return (int) cos(count_node(node->right));
+                return cos(count_node(node->right));
+            case FUNC_POW:
+                return pow(count_node(node->right), count_node(node->left));
             default:
-                printf("Unknown comand: %d\n", node->type);
+                printf("Unknown comand in count node: %d\n", node->type);
                 break;
         }
     }
@@ -287,8 +288,6 @@ int convert_add_negative_to_sub(tree_node_t** node)
     if ((*node)->type == TYPE_OP && (int) (*node)->val == FUNC_ADD && (*node)->right->val < 0)
     {
         state_of_erase++;
-
-        printf("in cond\n");
 
         assert((*node)->left);
         assert((*node)->right);

@@ -20,6 +20,7 @@ struct tree_node_t
     double val; // TODO: union or simple structs
     tree_node_t* left;
     tree_node_t* right;
+    tree_node_t* parent;
 };
 
 //TODO:
