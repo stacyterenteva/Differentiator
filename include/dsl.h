@@ -16,6 +16,11 @@
 #define FACTORIAL(val1) create_node(TYPE_OP, FUNC_FACTORIAL, val1, NULL)
 #define CH(val1) create_node(TYPE_OP, FUNC_CH, NULL, val1)
 #define SH(val1) create_node(TYPE_OP, FUNC_SH, NULL, val1)
+#define EXP(val1) create_node(TYPE_OP, FUNC_EXP, NULL, val1)
+
+#define COPY_L(val1) copy_tree(val1->left)
+#define COPY_R(val1) copy_tree(val1->right)
+#define COPY(val1) copy_tree(val1)
 
 enum func_num_t
 {
