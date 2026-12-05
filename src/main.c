@@ -32,7 +32,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    // FIXME:
+
     char dump_string[MAX_SIZE_OF_DUMP] = {};
 
     write_header_of_file(report);
@@ -43,7 +43,7 @@ int main(int argc, char* argv[])
     fclose(file_with_expression);
 
     dump(user_expression);
-    text_dump_tex(user_expression, dump_string);
+    text_dump_tex(user_expression, dump_string, 0);
     draw_graph(user_expression, NULL, dump_string);
 
     switch (mode) {

@@ -2,7 +2,7 @@
 #include <stdlib.h>
 
 //pupupup2 (error if it situated in ui.h //NOTE
-const char* graph_string_f = "\\begin{figure}[h]\n"
+const char* graph_string_f = "\\begin{figure}[H]\n"
                               "\\centering\n"
                               "\\includegraphics[width=0.8\\textwidth]{%s}\n"
                               "\\end{figure}\n\n";
@@ -24,6 +24,7 @@ FILE* open_file(const char* filename, const char* mode)
 void write_header_of_file(FILE* report)
 {
     fprintf(report, "\\documentclass[12pt, a4paper]{article}\n"
+                    "\\usepackage{float}\n"
                    "\\usepackage[utf8]{inputenc}\n"
                    "\\usepackage[T2A]{fontenc}\n"
                    "\\usepackage[russian]{babel}\n"
@@ -34,7 +35,20 @@ void write_header_of_file(FILE* report)
                    "\\graphicspath{{data/}}\n"
 
                    "\\begin{document}\n"
-                   "\\section*{Test dump}\n\n");
+                    "\\AddToHook{shipout/background}{%%\n"
+                    "\\put(0, 0){%%\n"
+                    "\\raisebox{-\\height}{\\includegraphics[width=4cm]{data/logo2.pdf}}%%\n"
+                    "}%%\n"
+                    "\\put(0, -\\paperheight){%%\n"
+                    "\\makebox[\\paperwidth][r]{\\includegraphics[width=6cm]{data/poltarashka.pdf}}%%\n"
+                    "}%%\n"
+                    "}%%\n"
+                    "\\section*{}\n\n");
+
+                    // \AddToHook{shipout/background}{%
+    // \put(0, -\paperheight){%
+        // \includegraphics[width=6cm]{data/poltarashka.pdf}%
+    // }%
 }
 
 void write_end_of_file(FILE* report)
@@ -280,7 +294,7 @@ void process_argv_state(argv_state_t state)
     }
 }
 
-void text_dump_tex(tree_node_t* node, char* expression_string)
+void text_dump_tex(tree_node_t* node, char* expression_string, int mode)
 {
 
     assert(node);
@@ -288,7 +302,10 @@ void text_dump_tex(tree_node_t* node, char* expression_string)
 
     strcat(expression_string, "$$");
     text_dump(node, expression_string, " ", " ", TEX_DUMP);
-    strcat(expression_string, "$$\n\n");
+
+    if (mode == 0) {
+        strcat(expression_string, "$$\n\n");
+    }
 }
 
 void draw_graph(tree_node_t* expression1, tree_node_t* expression2, char* dump_string)

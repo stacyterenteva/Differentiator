@@ -6,25 +6,25 @@ void do_mode_diff(tree_node_t* user_expression, char* dump_string, FILE* report)
 
     tree_node_t* derivative = diff(user_expression_copy);
     dump(derivative);
-    text_dump_tex(derivative, dump_string);
+    text_dump_tex(derivative, dump_string, 0);
 
     int is_transformation_done = count_constant_nodes(&derivative);
 
     if (is_transformation_done) {
         dump(derivative);
-        text_dump_tex(derivative, dump_string);
+        text_dump_tex(derivative, dump_string, 0);
         }
 
         is_transformation_done = erase_special_nodes(&derivative);
         if (is_transformation_done) {
             dump(derivative);
-            text_dump_tex(derivative, dump_string);
+            text_dump_tex(derivative, dump_string, 0);
         }
 
         is_transformation_done = erase_neutral_nodes(&derivative);
         if (is_transformation_done) {
             dump(derivative);
-            text_dump_tex(derivative, dump_string);
+            text_dump_tex(derivative, dump_string, 0);
         }
 
         draw_graph(user_expression, derivative, dump_string);
@@ -57,7 +57,24 @@ void do_mode_series(tree_node_t* user_expression, char* dump_string, FILE* repor
 
         erase_neutral_nodes(&polynom);
 
-        text_dump_tex(polynom, dump_string);
+        text_dump_tex(polynom, dump_string, 1);
+
+        char temp[MAX_STRLEN] = {};
+
+        if (i == 1) {
+            strcat(dump_string, " + o(1)");
+            strcat(dump_string, "$$\n\n");
+        }
+        else if (i == 2) {
+            strcat(dump_string, " + o(x)");
+            strcat(dump_string, "$$\n\n");
+        }
+        else {
+            snprintf(temp, MAX_STRLEN, " + o(x ^ {%d})", i - 1);
+            strcat(dump_string, temp);
+            strcat(dump_string, "$$\n\n");
+        }
+
         draw_graph(user_expression, polynom, dump_string);
 
         destroy_tree(polynom);
