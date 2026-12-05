@@ -6,6 +6,6 @@
 #include "transformations.h"
 #include "diff.h"
 
-tree_node_t* arrange_in_row(tree_node_t* func, int n);
+tree_node_t* expand_in_series(tree_node_t* func, int n);
 
 #endif /* ROW_H */

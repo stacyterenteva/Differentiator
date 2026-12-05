@@ -46,7 +46,7 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
 {
     assert(node);
 
-    if (is_op(node) && (int) node->val == FUNC_DIV && mode == TEX_DUMP) {
+    if (is_op(node) && node->val.op == FUNC_DIV && mode == TEX_DUMP) {
         strcat(expression_string, "\\frac{");
         text_dump(node->left, expression_string, divider1, divider2, mode);
 
@@ -57,15 +57,24 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
         return;
     }
 
-    if (is_op(node) && (int) node->val == FUNC_FACTORIAL && mode == GRAPH_DUMP) {
+    if (is_op(node) && (node->val.op == FUNC_FACTORIAL && mode == GRAPH_DUMP)) {
         char factorial_string[MAX_STRLEN] = {};
-        snprintf(factorial_string, MAX_STRLEN, "%d", factorial(node->left->val));
+        snprintf(factorial_string, MAX_STRLEN, "%d", factorial(node->left->val.num));
         strcat(expression_string, factorial_string);
 
         node = node->left;
 
         //text_dump(node->left, expression_string, divider1, divider2, mode);
     }
+
+    /* if (is_op(node) && (int) node->val == FUNC_POW && mode == TEX_DUMP && is_var(node->left)) {
+        char pow_string[MAX_STRLEN] = {};
+
+        snprintf(pow_string, MAX_STRLEN, " %s ^ {%d}", list_of_vars[(int) node->left->val].var_name, (int) node->right->val);
+        strcat(expression_string, pow_string);
+
+        node = node->right;
+    } */
 
     else {
 
@@ -79,20 +88,20 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
         switch (node->type) {
                 case TYPE_OP: {
                     if (mode == TEX_DUMP) {
-                        strcat(expression_string, list_of_funcs[(int) node->val].name_for_tex);
+                        strcat(expression_string, list_of_funcs[node->val.op].name_for_tex);
                     }
                     if (mode == GRAPH_DUMP) {
-                        if ((int) node->val == FUNC_POW) {
+                        if (node->val.op == FUNC_POW) {
                             strcat(expression_string, "**");
-                        } /*
-                        else if ((int) node->val == FUNC_FACTORIAL) {
+                        }
+                        else if (node->val.op == FUNC_FACTORIAL) {
                             char factorial_string[MAX_STRLEN] = {};
-                            snprintf(factorial_string, MAX_STRLEN, "%d!", factorial(node->left->val));
+                            snprintf(factorial_string, MAX_STRLEN, "%d!", factorial(node->left->val.op));
                             strcat(expression_string, factorial_string);
                             node = node->left;
-                        } */
+                        }
                         else
-                            strcat(expression_string, list_of_funcs[(int) node->val].func_name);
+                            strcat(expression_string, list_of_funcs[node->val.op].func_name);
                     }
                     break;
             }
@@ -100,17 +109,17 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
                 char num_to_string[MAX_STRLEN] = {};
 
                 if (mode == GRAPH_DUMP) {
-                    snprintf(num_to_string, MAX_STRLEN, "%lf", node->val);
+                    snprintf(num_to_string, MAX_STRLEN, "%lf", node->val.num);
                 }
                 else {
-                    snprintf(num_to_string, MAX_STRLEN, "%lg", node->val);
+                    snprintf(num_to_string, MAX_STRLEN, "%lg", node->val.num);
                 }
 
                 strcat(expression_string, num_to_string);
                 break;
             }
             case TYPE_VAR: {
-                strcat(expression_string, list_of_vars[(int) node->val].var_name);
+                strcat(expression_string, list_of_vars[node->val.var].var_name);
                 break;
             }
             default:
@@ -166,8 +175,10 @@ void ai_moment() {
 }
 
 
-char* plot_graph(tree_node_t* expression)
+char* plot_graph(tree_node_t* expression1, tree_node_t* expression2) //if expression2 == NULL -> only one plot
 {
+    assert(expression1);
+
     static int file_counter = 0;
     file_counter++;
 
@@ -184,16 +195,25 @@ char* plot_graph(tree_node_t* expression)
                    "set grid lc rgb \"#e0e0e0\" lw 1\n"
                    "set zeroaxis lc rgb \"#aaaaaa\" lw 1 dt 2\n"
                    "set yrange [-1.15:1.15]\n"
-                   "set linetype 1 lc rgb \"#1d4ed8\" lw 2.5\n"
                    "unset key\n"
-                   "plot", file_name);
+                   "plot",  file_name);
 
-    char expression_string[MAX_STRLEN] = {};
-    text_dump(expression, expression_string, "(", ")", GRAPH_DUMP);
+    char expression_string1[MAX_STRLEN] = {};
+    text_dump(expression1, expression_string1, "(", ")", GRAPH_DUMP);
 
-    fprintf(graph, expression_string);
+    fprintf(graph, "%s lc rgb \"#1d4ed8\" lw 2.5", expression_string1);
+
+    if (expression2 != NULL) {
+        char expression_string2[MAX_STRLEN] = {};
+        text_dump(expression2, expression_string2, "(", ")", GRAPH_DUMP);
+
+        printf(expression_string2);
+
+        fprintf(graph, ", %s lc rgb \"#dc2626\" lw 2.5", expression_string2);
+    }
+
     fclose(graph);
-
+    // TODO: const char *plot_filename;
     system("gnuplot graph.gp");
 
     return file_name;
@@ -271,11 +291,13 @@ void text_dump_tex(tree_node_t* node, char* expression_string)
     strcat(expression_string, "$$\n\n");
 }
 
-void draw_graph(tree_node_t* user_expression, char* dump_string)
+void draw_graph(tree_node_t* expression1, tree_node_t* expression2, char* dump_string)
 {
-    char* file_name = plot_graph(user_expression);
+    char* file_name = plot_graph(expression1, expression2);
+
     char graph_string[MAX_STRLEN] = {};
     snprintf(graph_string, MAX_STRLEN, graph_string_f, file_name);
+
     strcat(dump_string, graph_string);
     free(file_name);
 }

@@ -8,6 +8,7 @@
 const int SLEEP_TIME_FOR_SLOW_PRINT = 40;
 const int MAX_STRLEN = 100;
 
+
 bool is_equal(double a, double b);
 int factorial(int n);
 

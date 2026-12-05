@@ -10,7 +10,8 @@
 
 const int MAX_EXPRESSION_LEN = 150;
 const int MAX_NUM_OF_EXPRESSIONS = 100;
-const int MAX_SIZE_OF_DUMP = 3000;
+const int MAX_SIZE_OF_DUMP = 5000;
+const int MAX_GRAPH_FILE_SIZE = 1000;
 
 enum argv_state_t
 {
@@ -44,7 +45,7 @@ void text_dump_tex(tree_node_t* node, char* expression_string);
 argv_state_t process_argv(int argc, char* argv[], const char** filename, differentiator_mode_t* mode);
 void process_argv_state(argv_state_t state);
 
-char* plot_graph(tree_node_t* expression);
-void draw_graph(tree_node_t* user_expression, char* dump_string);
+char* plot_graph(tree_node_t* expression1, tree_node_t* expression2);
+void draw_graph(tree_node_t* expression1, tree_node_t* expression2, char* dump_string);
 
 #endif /* UI_H */

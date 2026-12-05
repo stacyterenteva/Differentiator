@@ -47,13 +47,13 @@ bool is_neutral_node(tree_node_t* node, bool* is_num_in_left)
     if (!is_op(node)) {
         return false;
     }
-    if ((int) node->val == FUNC_MUL || (int) node->val == FUNC_POW) {
-        is_neutral_in_right = is_num(node->right) && is_equal(node->right->val, 1);
-        is_neutral_in_left = is_num(node->left) && is_equal(node->left->val, 1);
+    if (node->val.op == FUNC_MUL || node->val.op == FUNC_POW) {
+        is_neutral_in_right = is_num(node->right) && is_equal(node->right->val.num, 1);
+        is_neutral_in_left = is_num(node->left) && is_equal(node->left->val.num, 1);
     }
-    else if ((int) node->val == FUNC_SUB || (int) node->val == FUNC_ADD) {
-        is_neutral_in_right = is_num(node->right) && is_equal(node->right->val, 0);
-        is_neutral_in_left = is_num(node->left) && is_equal(node->left->val, 0);
+    else if (node->val.op == FUNC_SUB || node->val.op == FUNC_ADD) {
+        is_neutral_in_right = is_num(node->right) && is_equal(node->right->val.num, 0);
+        is_neutral_in_left = is_num(node->left) && is_equal(node->left->val.num, 0);
     }
 
     if (is_neutral_in_left) {
@@ -107,28 +107,30 @@ bool is_constant_node(tree_node_t* node)
     if (!is_op(node)) {
         return false;
     }
-    int num_of_arguments = list_of_funcs[(int) node->val].num_of_arguments;
+    int num_of_arguments = list_of_funcs[node->val.op].num_of_arguments;
 
 
-    bool condition_for_one_argument_funcs = ((int) node->val != FUNC_FACTORIAL && num_of_arguments == 1 && is_num(node->right));
+    bool condition_for_one_argument_funcs = (node->val.op != FUNC_FACTORIAL && num_of_arguments == 1 && is_num(node->right));
     bool condition_for_two_argument_funcs = (num_of_arguments == 2 && is_num(node->right) && is_num(node->left));
 
     return condition_for_one_argument_funcs || condition_for_two_argument_funcs;
 
 }
 
+
+//TODO: count_func to struct(maybe)
 double count_node(tree_node_t* node)
 {
     assert(node);
 
-    if (node->type == TYPE_NUM || node->type == TYPE_VAR) {
-        return node->val;
+    if (node->type == TYPE_NUM) {
+        return node->val.num;
     }
 
-    int num_of_arguments = list_of_funcs[(int) node->val].num_of_arguments;
+    int num_of_arguments = list_of_funcs[node->val.op].num_of_arguments;
 
     if ((num_of_arguments == 1 && is_num(node->right)) || (num_of_arguments == 2 && is_num(node->right) && is_num(node->left))) {
-        switch ((int) node->val) {
+        switch (node->val.op) {
             case FUNC_ADD:
                 return count_node(node->left) + count_node(node->right);
                 break;
@@ -203,7 +205,10 @@ int erase_special_nodes(tree_node_t** node)
 
 bool is_special_node(tree_node_t* node, bool* is_num_in_left, bool* is_zero_mul)
 {
-// TODO: assert
+    assert(node);
+    assert(is_num_in_left);
+    assert(is_zero_mul);
+
     bool is_neutral_in_right = false;
     bool is_neutral_in_left = false;
 
@@ -211,15 +216,17 @@ bool is_special_node(tree_node_t* node, bool* is_num_in_left, bool* is_zero_mul)
         return false;
     }
     //TODO: think about this
-    if ((int) node->val == FUNC_MUL || (int) node->val == FUNC_DIV) {
-        if ((is_num(node->right) && (is_equal(node->right->val, 0) || is_equal(node->right->val, -0))) || (is_num(node->left) && (is_equal(node->left->val, 0) || is_equal(node->right->val, -0)))) {
+    if (node->val.op == FUNC_MUL || node->val.op == FUNC_DIV) {
+
+        //bool is_zero_in_right = is_num(node->right)
+        if ((is_num(node->right) && (is_equal(node->right->val.num, 0) || is_equal(node->right->val.num, -0))) || (is_num(node->left) && (is_equal(node->left->val.num, 0) || is_equal(node->left->val.num, -0)))) {
             *is_zero_mul = true;
             return true;
         }
     }
-    else if ((int) node->val == FUNC_POW) {
-        is_neutral_in_right = is_num(node->right) && is_equal(node->right->val, 0);
-        is_neutral_in_left = is_num(node->left) && is_equal(node->left->val, 0);
+    else if (node->val.op == FUNC_POW) {
+        is_neutral_in_right = is_num(node->right) && is_equal(node->right->val.num, 0);
+        is_neutral_in_left = is_num(node->left) && is_equal(node->left->val.num, 0);
     }
     if (is_neutral_in_left) {
         *is_num_in_left = true;
@@ -245,7 +252,7 @@ void substitute_value(tree_node_t** func, double argument)
 
     if ((*func)->type == TYPE_VAR) {
         (*func)->type = TYPE_NUM;
-        (*func)->val = argument;
+        (*func)->val.num = argument;
     }
 
     return;
@@ -257,7 +264,7 @@ double count_func_value_without_copy(tree_node_t* func, double argument)
 
     count_constant_nodes(&func);
 
-    double func_value = func->val;
+    double func_value = func->val.num;
     destroy_node(func);
 
     return func_value;
@@ -285,15 +292,15 @@ int convert_add_negative_to_sub(tree_node_t** node)
         convert_add_negative_to_sub(&(*node)->right);
     }
 
-    if ((*node)->type == TYPE_OP && (int) (*node)->val == FUNC_ADD && (*node)->right->val < 0)
+    if ((*node)->type == TYPE_OP && (*node)->val.op == FUNC_ADD && (*node)->right->val.op < 0)
     {
         state_of_erase++;
 
         assert((*node)->left);
         assert((*node)->right);
 
-        (*node)->right->val *= -1;
-        (*node)->val = FUNC_SUB;
+        (*node)->right->val.num *= -1;
+        (*node)->val.op = FUNC_SUB;
     }
 
     return state_of_erase;

@@ -1,19 +1,19 @@
 #include "diff.h"
 #include "common_funcs.h"
 #include <math.h>
+
 tree_node_t* diff(tree_node_t* node)
 {
     assert(node);
     if (node->type == TYPE_VAR) {
-        return NUM(1);
+        return NUM({1});
     }
     else if (node->type == TYPE_NUM) {
         return NUM(0);
     }
 
     if (node->type == TYPE_OP) {
-        tree_node_t* (*diff_funcs[]) (tree_node_t* node) = {diff_add, diff_sub, diff_mul, diff_div, diff_sin, diff_cos, diff_tg, diff_ctg, diff_arcsin, diff_arccos, diff_arctg, diff_arcctg, diff_sh, diff_ch, diff_exp, diff_pow, diff_log};
-        return diff_funcs[(int) node->val](node);
+        return list_of_funcs[node->val.op].diff_func(node);
     }
 }
 
@@ -33,16 +33,6 @@ tree_node_t* take_n_derivative(tree_node_t* root, int n)
         erase_neutral_nodes(&diff_root);
     }
     return diff_root;
-}
-
-tree_node_t* diff_num()
-{
-    return NUM(0);
-}
-
-tree_node_t* diff_var()
-{
-    return NUM(1);
 }
 
 tree_node_t* diff_add(tree_node_t* node)
@@ -123,7 +113,7 @@ tree_node_t* diff_exp(tree_node_t* node)
 tree_node_t* diff_pow(tree_node_t* node)
 {
     if (is_var(node->left) && is_num(node->right)) {
-                    return MUL(MUL(COPY_R(node), POW(COPY_L(node), COPY_R(node)->val - 1)), diff(COPY_L(node)));
+                    return MUL(MUL(COPY_R(node), POW(COPY_L(node), COPY_R(node)->val.num - 1)), diff(COPY_L(node)));
                 }
                 else if (is_num(node->left) && is_var(node->right)) {
                     return MUL(MUL(COPY(node), LN(COPY_L(node))), diff(COPY_R(node)));

@@ -27,7 +27,7 @@ void do_mode_diff(tree_node_t* user_expression, char* dump_string, FILE* report)
             text_dump_tex(derivative, dump_string);
         }
 
-        draw_graph(derivative, dump_string);
+        draw_graph(user_expression, derivative, dump_string);
         destroy_tree(derivative);
         destroy_tree(user_expression_copy);
 
@@ -47,17 +47,18 @@ void do_mode_series(tree_node_t* user_expression, char* dump_string, FILE* repor
     tree_node_t* user_expression_copy = copy_tree(user_expression);
 
     for (int i = 1; i < 7; i++) { // constant
-        tree_node_t* polynom = arrange_in_row(user_expression_copy, i); //name
+        tree_node_t* polynom = expand_in_series(user_expression_copy, i);
+
         dump(polynom);
 
         erase_special_nodes(&polynom);
+
         dump(polynom);
 
         erase_neutral_nodes(&polynom);
-        dump(polynom);
 
         text_dump_tex(polynom, dump_string);
-        draw_graph(polynom, dump_string);
+        draw_graph(user_expression, polynom, dump_string);
 
         destroy_tree(polynom);
     }

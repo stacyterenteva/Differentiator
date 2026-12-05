@@ -7,17 +7,55 @@
 #include <assert.h>
 #include <string.h>
 
-enum TYPE
+enum type_t
 {
     TYPE_OP,
     TYPE_NUM,
     TYPE_VAR
 };
 
+enum vars_t {
+    VAR_X,
+    VAR_Y,
+    VAR_Z,
+    VAR_U,
+    VAR_V
+};
+
+enum func_num_t
+{
+    FUNC_ADD,
+    FUNC_SUB,
+    FUNC_MUL,
+    FUNC_DIV,
+    FUNC_SIN,
+    FUNC_COS,
+    FUNC_TG,
+    FUNC_CTG,
+    FUNC_ARCSIN,
+    FUNC_ARCCOS,
+    FUNC_ARCTG,
+    FUNC_ARCCTG,
+    FUNC_SH,
+    FUNC_CH,
+    FUNC_EXP,
+    FUNC_POW,
+    FUNC_LOG,
+    FUNC_LN,
+    FUNC_FACTORIAL
+};
+
+union val_t
+{
+    func_num_t op;
+    double num;
+    vars_t var;
+};
+
 struct tree_node_t
 {
-    TYPE type;
-    double val; // TODO: union or simple structs
+    type_t type;
+    val_t val; // FIXME: union or simple structs
     tree_node_t* left;
     tree_node_t* right;
     tree_node_t* parent;
@@ -30,14 +68,15 @@ union TEST
     enum func_num_t operand;
     double number;
     enum VARS varilable;
-};  */
+};
+*/
 
 struct tree_t
 {
     tree_node_t root;
 };
 
-tree_node_t* create_node(TYPE type, double val, tree_node_t* left, tree_node_t* right);
+tree_node_t* create_node(type_t type, val_t val, tree_node_t* left, tree_node_t* right);
 void destroy_tree(tree_node_t* root);
 void destroy_node(tree_node_t* node);
 
