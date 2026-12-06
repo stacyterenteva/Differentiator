@@ -6,7 +6,7 @@ tree_node_t* expand_in_series(tree_node_t* func, int n)
 
     if (n == 1) {
         return NUM(count_func_value(func, 0));
-        printf("value = %d\n", count_func_value(func, 0));
+        printf("value = %lg\n", count_func_value(func, 0));
     }
 
     else {
@@ -16,10 +16,10 @@ tree_node_t* expand_in_series(tree_node_t* func, int n)
         destroy_tree(n_derivate);
 
         if (n_derivate_value >= 0) {
-            return ADD(expand_in_series(func, n - 1), MUL(DIV(NUM(n_derivate_value), FACTORIAL(NUM(n - 1))), POW(VAR(VAR_X), n - 1)));
+            return ADD(expand_in_series(func, n - 1), MUL(DIV(NUM(n_derivate_value), FACTORIAL(NUM(n - 1))), POW(VAR(0), NUM(n - 1))));
         }
         else {
-            return SUB(expand_in_series(func, n - 1), MUL(DIV(NUM(n_derivate_value * (-1)), FACTORIAL(NUM(n - 1))), POW(VAR(VAR_X), n - 1)));
+            return SUB(expand_in_series(func, n - 1), MUL(DIV(NUM(n_derivate_value * (-1)), FACTORIAL(NUM(n - 1))), POW(VAR(0), NUM(n - 1))));
         }
     }
 }

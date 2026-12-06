@@ -48,8 +48,9 @@ void convert_into_text(tree_node_t* node, FILE* file)
             fprintf(file, "<%lg> ", node->val.num);
             break;
         }
-        case TYPE_VAR: {
-            fprintf(file, "<%s> ", list_of_vars[node->val.var].var_name);
+        case TYPE_VAR: { //TODO: list_of_vars in main
+            //fprintf(file, "<%s> ", list_of_vars[node->val.var].var_name);
+            fprintf(file, "<%s> ", "x");
             break;
         }
         default:
@@ -97,7 +98,7 @@ tree_node_t* read_tree(FILE* file) // подумать над тем чем от
         if (!is_comand) {
 
             if (strcmp("x", string) == 0) {
-                parent = create_node(TYPE_VAR, (val_t) {.var = VAR_X}, NULL, NULL);
+                parent = create_node(TYPE_VAR, (val_t) {.var = 0}, NULL, NULL);
             }
             else {
                 parent = create_node(TYPE_NUM, (val_t) {.num = atoi(string)}, NULL, NULL);
@@ -195,8 +196,9 @@ void node_dump(tree_node_t* node, FILE* graph)
         case TYPE_NUM:
             fprintf(graph, "    node%p [shape=square, style=filled, fillcolor=\"#05bfee\", label= %lg];\n", node, node->val.num);
             break;
-        case TYPE_VAR: {
-            const char* var = list_of_vars[node->val.var].var_name;
+        case TYPE_VAR: {  //TODO: list of vars in main
+            //const char* var = list_of_vars[node->val.var].var_name;
+            const char* var = "x";
             fprintf(graph, "    node%p [shape=invtriangle, style=filled, fillcolor=\"#ba0aae\", label= %s];\n", node, var);
             break;
         }

@@ -132,8 +132,9 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
                 strcat(expression_string, num_to_string);
                 break;
             }
-            case TYPE_VAR: {
-                strcat(expression_string, list_of_vars[node->val.var].var_name);
+            case TYPE_VAR: {  //TODO: list_of_vars in main
+                //strcat(expression_string, list_of_vars[node->val.var].var_name);
+                strcat(expression_string, "x");
                 break;
             }
             default:

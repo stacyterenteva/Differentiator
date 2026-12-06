@@ -10,7 +10,7 @@
 #define DIV(val1, val2) create_node(TYPE_OP, (val_t) {.op = FUNC_DIV}, val1, val2)
 #define SIN(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_SIN}, NULL, val1)
 #define COS(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_COS}, NULL, val1)
-#define POW(val1, val2) create_node(TYPE_OP, (val_t) {.op = FUNC_POW}, val1, NUM(val2))
+#define POW(val1, val2) create_node(TYPE_OP, (val_t) {.op = FUNC_POW}, val1, val2)
 #define LOG(val1, val2) create_node(TYPE_OP, (val_t) {.op = FUNC_LOG}, val1, val2)
 #define LN(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_LN}, NULL, val1)
 #define FACTORIAL(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_FACTORIAL}, val1, NULL)
@@ -21,6 +21,27 @@
 #define COPY_L(val1) copy_tree(val1->left)
 #define COPY_R(val1) copy_tree(val1->right)
 #define COPY(val1) copy_tree(val1)
+
+const int MAX_NUM_OF_VARS = 50;
+
+struct var_t
+{
+    char* var_name;
+    int var_num;
+};
+
+// TODO: dynamic amount var
+
+struct vars_t
+{
+    var_t* list_of_vars;
+    int num_of_vars;
+};
+
+/* inline var_t list_of_vars[] =
+{
+    {"x", VAR_X}
+}; */
 
 struct func_t
 {
@@ -72,25 +93,6 @@ const func_t list_of_funcs[] = {
 };
 
 const int NUM_OF_FUNCS = sizeof(list_of_funcs) / sizeof(func_t);
-
-struct var_t
-{
-    const char* var_name;
-    int var_num;
-};
-
-
-// TODO: dynamic amount var
-const var_t list_of_vars[] =
-{
-    {"x", 0},
-    {"y", 1},
-    {"z", 2},
-    {"u", 3},
-    {"v", 4}
-};
-
-// TODO: use enum
 
 bool is_num(tree_node_t* node);
 bool is_var(tree_node_t* node);

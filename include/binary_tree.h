@@ -1,5 +1,4 @@
 #ifndef BINARY_TREE_H
-
 #define BINARY_TREE_H
 
 #include <stdlib.h>
@@ -12,14 +11,6 @@ enum type_t
     TYPE_OP,
     TYPE_NUM,
     TYPE_VAR
-};
-
-enum vars_t {
-    VAR_X,
-    VAR_Y,
-    VAR_Z,
-    VAR_U,
-    VAR_V
 };
 
 enum func_num_t
@@ -49,27 +40,17 @@ union val_t
 {
     func_num_t op;
     double num;
-    vars_t var;
+    int var;
 };
 
 struct tree_node_t
 {
     type_t type;
-    val_t val; // FIXME: union or simple structs
+    val_t val;
     tree_node_t* left;
     tree_node_t* right;
     tree_node_t* parent;
 };
-
-//TODO:
-/*
-union TEST
-{
-    enum func_num_t operand;
-    double number;
-    enum VARS varilable;
-};
-*/
 
 struct tree_t
 {

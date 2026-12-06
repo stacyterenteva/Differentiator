@@ -77,12 +77,12 @@ tree_node_t* diff_ctg(tree_node_t* node)
 
 tree_node_t* diff_arcsin(tree_node_t* node)
 {
-    return MUL(DIV(NUM(1), POW(SUB(NUM(1), POW(COPY_R(node), 2)), 0.5)), diff(COPY_R(node)));
+    return MUL(DIV(NUM(1), POW(SUB(NUM(1), POW(COPY_R(node), NUM(2))), NUM(0.5))), diff(COPY_R(node)));
 }
 
 tree_node_t* diff_arccos(tree_node_t* node)
 {
-    return MUL(NUM(-1), MUL(DIV(NUM(1), POW(SUB(NUM(1), POW(COPY_R(node), 2)), 0.5)), diff(COPY_R(node))));
+    return MUL(NUM(-1), MUL(DIV(NUM(1), POW(SUB(NUM(1), POW(COPY_R(node), NUM(2))), NUM(0.5))), diff(COPY_R(node))));
 }
 
 tree_node_t* diff_arctg(tree_node_t* node)
@@ -113,7 +113,7 @@ tree_node_t* diff_exp(tree_node_t* node)
 tree_node_t* diff_pow(tree_node_t* node)
 {
     if (is_var(node->left) && is_num(node->right)) {
-                    return MUL(MUL(COPY_R(node), POW(COPY_L(node), COPY_R(node)->val.num - 1)), diff(COPY_L(node)));
+                    return MUL(MUL(COPY_R(node), POW(COPY_L(node), NUM(COPY_R(node)->val.num - 1))), diff(COPY_L(node)));
                 }
                 else if (is_num(node->left) && is_var(node->right)) {
                     return MUL(MUL(COPY(node), LN(COPY_L(node))), diff(COPY_R(node)));
