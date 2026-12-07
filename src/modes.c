@@ -8,6 +8,8 @@ void do_mode_diff(tree_node_t* user_expression, char* dump_string, FILE* report,
     dump(derivative, vars);
     text_dump_tex(derivative, dump_string, 0, vars);
 
+    strcat(dump_string, toxic_phrase2);
+
     int is_transformation_done = count_constant_nodes(&derivative);
 
     if (is_transformation_done) {
@@ -47,7 +49,7 @@ void do_mode_series(tree_node_t* user_expression, char* dump_string, FILE* repor
     tree_node_t* user_expression_copy = copy_tree(user_expression);
 
     for (int i = 1; i < 7; i++) { // constant
-        tree_node_t* polynom = expand_in_series(user_expression_copy, i);
+        tree_node_t* polynom = expand_in_series(user_expression_copy, i, vars);
 
         dump(polynom, vars);
 
@@ -66,16 +68,19 @@ void do_mode_series(tree_node_t* user_expression, char* dump_string, FILE* repor
             strcat(dump_string, "$$\n\n");
         }
         else if (i == 2) {
-            strcat(dump_string, " + o(x)");
+            snprintf(temp, MAX_STRLEN, " + o(%s)", vars.list_of_vars[vars.num_of_vars - 1].var_name, i - 1);
+            strcat(dump_string, temp);
             strcat(dump_string, "$$\n\n");
         }
         else {
-            snprintf(temp, MAX_STRLEN, " + o(x ^ {%d})", i - 1);
+            snprintf(temp, MAX_STRLEN, " + o(%s ^ {%d})", vars.list_of_vars[vars.num_of_vars - 1].var_name, i - 1);
             strcat(dump_string, temp);
             strcat(dump_string, "$$\n\n");
         }
 
         draw_graph(user_expression, polynom, dump_string, vars);
+
+        strcat(dump_string, toxic_phrase4);
 
         destroy_tree(polynom);
     }

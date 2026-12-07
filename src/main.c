@@ -9,6 +9,14 @@
 #include "row.h"
 #include "modes.h"
 
+const char* poltarashka_greeting = "\nЗдравствуй, глупый пекус, муррр-мяу\n"
+"Я - мудрая кошка Полторашка, и за годы жизни среди настоящих ртшников\n"
+"я заботала матан точно получше тебя. Мурр-мяу. ...... потягивается .......\n"
+"Но так как я очень добрая кошка, я постараюсь объяснить тебе как брать производные и\n"
+"раскладывать функции по формуле Тейлора. Мур-мяу.. С картинками, потому что я по глазам твоим\n"
+"вижу, что умом, мур-мяу, ты не отличаешься\n\n\n\n";
+
+
 const char* dump_file_name = "data/report.tex";
 
 int main(int argc, char* argv[])
@@ -50,8 +58,12 @@ int main(int argc, char* argv[])
     fclose(file_with_expression);
 
     dump(user_expression, vars);
+
+    strcat(dump_string, poltarashka_greeting);
     text_dump_tex(user_expression, dump_string, 0, vars);  //TODO: magic number
     draw_graph(user_expression, NULL, dump_string, vars);
+
+    strcat(dump_string, toxic_phrase1);
 
     switch (mode) {
         case MODE_DIFF: {

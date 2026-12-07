@@ -28,14 +28,14 @@ void write_header_of_file(FILE* report)
                    "\\usepackage[utf8]{inputenc}\n"
                    "\\usepackage[T2A]{fontenc}\n"
                    "\\usepackage[russian]{babel}\n"
-                   "\\usepackage[left=2.5cm, right=2.5cm, top=2cm, bottom=2cm]{geometry}\n"
+                   "\\usepackage[left=2.5cm, right=2.5cm, top=3.5cm, bottom=2cm]{geometry}\n"
                    "\\usepackage{amsmath}\n"
                    "\\usepackage{parskip}\n\n"
                    "\\usepackage{graphicx}\n"
                    "\\graphicspath{{data/}}\n"
 
                    "\\begin{document}\n"
-                    "\\AddToHook{shipout/background}{%%\n"
+                    "\\AddToHook{shipout/foreground}{%}{%%\n"
                     "\\put(0, 0){%%\n"
                     "\\raisebox{-\\height}{\\includegraphics[width=4cm]{data/logo2.pdf}}%%\n"
                     "}%%\n"
@@ -43,7 +43,7 @@ void write_header_of_file(FILE* report)
                     "\\makebox[\\paperwidth][r]{\\includegraphics[width=6cm]{data/poltarashka.pdf}}%%\n"
                     "}%%\n"
                     "}%%\n"
-                    "\\section*{}\n\n");
+                    "\\section*{\\centering Муррртртртрт}\n\n");
 
                     // \AddToHook{shipout/background}{%
     // \put(0, -\paperheight){%
