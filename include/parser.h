@@ -17,6 +17,7 @@ tree_node_t* get_t(vars_t* vars, line_t* line);
 tree_node_t* get_p(vars_t* vars, line_t* line);
 tree_node_t* get_v(vars_t* vars, line_t* line);
 tree_node_t* get_d(vars_t* vars, line_t* line);
+tree_node_t* get_func(vars_t* vars, line_t* line);
 
 #endif /* PARSER_H */
 

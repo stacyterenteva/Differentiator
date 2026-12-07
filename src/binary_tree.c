@@ -1,6 +1,7 @@
 #include "binary_tree.h"
 #include "dsl.h"
 #include "common_funcs.h"
+#include "parser.h"
 
 const int MAX_OP_LEN = 10;
 
@@ -136,6 +137,8 @@ tree_node_t* read_tree(FILE* file) // подумать над тем чем от
 
     return parent;
 }
+
+
 
 void tree_dump(tree_node_t* node, FILE* graph)
 {

@@ -42,27 +42,26 @@ tree_node_t* get_n(line_t* line) {  //TODO: do something with 0
 
 tree_node_t* get_d(vars_t* vars, line_t* line)
 {
-    printf("in t\n");
-    tree_node_t* val1 = get_t(vars, line);
+    tree_node_t* val1 = get_func(vars, line);
     while (line->string[line->current_char] == '^')
     {
         int op = line->string[line->current_char];
         line->current_char++;
-        tree_node_t* val2 = get_t(vars, line);
+        tree_node_t* val2 = get_func(vars, line);
         val1 = POW(val1, val2);
     }
-
-    dump(val1);
 
     return val1;
 }
 
-tree_node_t* get_v(vars_t* vars, line_t* line) {
-    printf("in v\n");
+tree_node_t* get_v(vars_t* vars, line_t* line)
+{
     int offset = 0;
 
+    printf("current char = %c\n", line->string[line->current_char]);
+
     char* var = (char*) calloc(MAX_STRLEN, sizeof(char));
-    sscanf(line->string, "%[A-Za-z]%n", var, &offset);
+    sscanf(line->string + line->current_char, "%[A-Za-z]%n", var, &offset);
     line->current_char += offset;
 
     printf("%d\n", offset);
@@ -78,15 +77,15 @@ tree_node_t* get_v(vars_t* vars, line_t* line) {
 
 tree_node_t* get_e(vars_t* vars, line_t* line)
 {
-    printf("in e\n");
-    tree_node_t* val1 = get_d(vars, line);
+    tree_node_t* val1 = get_t(vars, line);
     printf("after geting var\n");
     while (line->string[line->current_char] == '+' || line->string[line->current_char] == '-')
     {
-        printf("in cond\n");
+        //line->current_char++;
         int op = line->string[line->current_char];
+        printf("char = %d\n", line->current_char);
         line->current_char++;
-        tree_node_t* val2 = get_d(vars, line);
+        tree_node_t* val2 = get_t(vars, line);
         if (op == '+') {
             val1 = ADD(val1, val2);
         }
@@ -95,20 +94,17 @@ tree_node_t* get_e(vars_t* vars, line_t* line)
         }
     }
 
-    dump(val1);
-
     return val1;
 }
 
 tree_node_t* get_t(vars_t* vars, line_t* line)
 {
-    printf("in t\n");
-    tree_node_t* val1 = get_p(vars, line);
+    tree_node_t* val1 = get_d(vars, line);
     while (line->string[line->current_char] == '*' || line->string[line->current_char] == '/')
     {
         int op = line->string[line->current_char];
         line->current_char++;
-        tree_node_t* val2 = get_p(vars, line);
+        tree_node_t* val2 = get_d(vars, line);
         if (op == '*') {
             val1 = MUL(val1, val2);
         }
@@ -117,14 +113,11 @@ tree_node_t* get_t(vars_t* vars, line_t* line)
         }
     }
 
-    dump(val1);
-
     return val1;
 }
 
 tree_node_t* get_p(vars_t* vars, line_t* line)
 {
-    printf("in line->current_char\n");
     if (line->string[line->current_char] == '(') {
         line->current_char++;
         tree_node_t* val = get_e(vars, line);
@@ -144,7 +137,6 @@ tree_node_t* get_p(vars_t* vars, line_t* line)
 
 tree_node_t* read_expression_tree(vars_t* vars, line_t* line)
 {
-    printf("in read tree\n");
     tree_node_t* node = get_e(vars, line);
     if (line->string[line->current_char] != '$') {
         printf("Error: %d\n", line->current_char);
@@ -155,26 +147,62 @@ tree_node_t* read_expression_tree(vars_t* vars, line_t* line)
     return node;
 }
 
-
-/*
-tree_node_t* get_sin(vars_t* vars, line_t* line)
+tree_node_t* get_func(vars_t* vars, line_t* line)
 {
-    printf("in sin\n");
-    tree_node_t* val1 = get_t(vars, line);
-    while (line->string[line->current_char] == '^')
-    {
-        int op = line->string[line->current_char];
-        line->current_char++;
-        tree_node_t* val2 = get_t(vars, line);
-        val1 = POW(val1, val2);
+    bool is_func = 0;
+    int func = -1;
+
+    int offset = 0;
+
+    char* func_name = (char*) calloc(MAX_STRLEN, sizeof(char));
+    sscanf(line->string + line->current_char, "%[A-Za-z]%n", func_name, &offset);
+    line->current_char += offset;
+
+    for (int i = 0; i < NUM_OF_FUNCS; i++) {
+        if (list_of_funcs[i].num_of_arguments == 1 && strcmp(list_of_funcs[i].func_name, func_name) == 0) {
+            is_func = 1;
+            func = i;
+            break;
+        }
     }
 
-    dump(val1);
+    if  (is_func)
+    {
+    tree_node_t* val = get_p(vars, line);
 
-    return val1;
+    switch (func) {
+        case FUNC_SIN:
+            val = SIN(val);
+            break;
+        case FUNC_COS:
+            val = COS(val);
+            break;
+        case FUNC_TG:
+            val = TG(val);
+            break;
+        case FUNC_CTG:
+            val = CTG(val);
+            break;
+        case FUNC_ARCSIN:
+            val = ARCSIN(val);
+            break;
+        case FUNC_ARCCOS:
+            val = ARCCOS(val);
+            break;
+        case FUNC_ARCTG:
+            val = ARCTG(val);
+            break;
+        case FUNC_LN:
+            val = LN(val);
+            break;
+        default:
+            break;
+    }
+    return val;
+    }
+    else {
+        line->current_char -= offset;
+        return get_p(vars, line);
+    }
 }
 
-*/
-
-
-//NOTE: something strange when brace goes after var

@@ -17,6 +17,11 @@
 #define CH(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_CH}, NULL, val1)
 #define SH(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_SH}, NULL, val1)
 #define EXP(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_EXP}, NULL, val1)
+#define TG(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_TG}, NULL, val1)
+#define CTG(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_CTG}, NULL, val1)
+#define ARCSIN(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_ARCSIN}, NULL, val1)
+#define ARCCOS(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_ARCCOS}, NULL, val1)
+#define ARCTG(val1) create_node(TYPE_OP, (val_t) {.op = FUNC_ARCTG}, NULL, val1)
 
 #define COPY_L(val1) copy_tree(val1->left)
 #define COPY_R(val1) copy_tree(val1->right)
