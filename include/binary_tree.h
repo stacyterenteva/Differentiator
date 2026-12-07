@@ -43,6 +43,24 @@ union val_t
     int var;
 };
 
+struct var_t
+{
+    char* var_name;
+    int var_num;
+};
+
+struct vars_t
+{
+    var_t* list_of_vars;
+    int num_of_vars;
+};
+
+struct line_t
+{
+    const char* string;
+    int current_char;
+};
+
 struct tree_node_t
 {
     type_t type;
@@ -64,12 +82,14 @@ void destroy_node(tree_node_t* node);
 void link_right(tree_node_t* parent, tree_node_t* child);
 void link_left(tree_node_t* parent, tree_node_t* child);
 
-void node_dump(tree_node_t* node, FILE* graph);
-void tree_dump(tree_node_t* node, FILE*  graph);
-void dump(tree_node_t* node);
+void node_dump(tree_node_t* node, FILE* graph, vars_t vars);
+void tree_dump(tree_node_t* node, FILE*  graph, vars_t vars);
+void dump(tree_node_t* node, vars_t vars);
 
 void convert_into_text(tree_node_t* node, FILE* file);
 tree_node_t* read_tree(FILE* file);
+
+tree_node_t* read_expression_tree(vars_t* vars, line_t* line);
 
 tree_node_t* copy_tree(tree_node_t* node_old);
 tree_node_t* copy_node(tree_node_t* node);

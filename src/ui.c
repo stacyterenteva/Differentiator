@@ -56,16 +56,16 @@ void write_end_of_file(FILE* report)
     fprintf(report, "\\end{document}\n");
 }
 
-void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2, dump_mode_t mode)
+void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2, dump_mode_t mode, vars_t vars)
 {
     assert(node);
 
     if (is_op(node) && node->val.op == FUNC_DIV && mode == TEX_DUMP) {
         strcat(expression_string, "\\frac{");
-        text_dump(node->left, expression_string, divider1, divider2, mode);
+        text_dump(node->left, expression_string, divider1, divider2, mode, vars);
 
         strcat(expression_string, "}{");
-        text_dump(node->right, expression_string, divider1, divider2, mode);
+        text_dump(node->right, expression_string, divider1, divider2, mode, vars);
 
         strcat(expression_string, "}");
         return;
@@ -96,7 +96,7 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
         strcat(expression_string, divider1);
 
         if (node->left != NULL) {
-            text_dump(node->left, expression_string, divider1, divider2, mode);
+            text_dump(node->left, expression_string, divider1, divider2, mode, vars);
         }
 
         switch (node->type) {
@@ -133,8 +133,8 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
                 break;
             }
             case TYPE_VAR: {  //TODO: list_of_vars in main
-                //strcat(expression_string, list_of_vars[node->val.var].var_name);
-                strcat(expression_string, "x");
+                strcat(expression_string, vars.list_of_vars[node->val.var].var_name);
+                //strcat(expression_string, "x");
                 break;
             }
             default:
@@ -142,7 +142,7 @@ void text_dump(tree_node_t* node, char* expression_string, const char* divider1,
         }
 
         if (node->right != NULL) {
-            text_dump(node->right, expression_string, divider1, divider2, mode);
+            text_dump(node->right, expression_string, divider1, divider2, mode, vars);
         }
         //fprintf(file, ")")
         strcat(expression_string, divider2);
@@ -190,7 +190,7 @@ void ai_moment() {
 }
 
 
-char* plot_graph(tree_node_t* expression1, tree_node_t* expression2) //if expression2 == NULL -> only one plot
+char* plot_graph(tree_node_t* expression1, tree_node_t* expression2, vars_t vars) //if expression2 == NULL -> only one plot
 {
     assert(expression1);
 
@@ -210,17 +210,18 @@ char* plot_graph(tree_node_t* expression1, tree_node_t* expression2) //if expres
                    "set grid lc rgb \"#e0e0e0\" lw 1\n"
                    "set zeroaxis lc rgb \"#aaaaaa\" lw 1 dt 2\n"
                    "set yrange [-1.15:1.15]\n"
+                   "set dummy %s\n"
                    "unset key\n"
-                   "plot",  file_name);
+                   "plot",  file_name, vars.list_of_vars[vars.num_of_vars - 1].var_name);
 
     char expression_string1[MAX_STRLEN] = {};
-    text_dump(expression1, expression_string1, "(", ")", GRAPH_DUMP);
+    text_dump(expression1, expression_string1, "(", ")", GRAPH_DUMP, vars);
 
     fprintf(graph, "%s lc rgb \"#1d4ed8\" lw 2.5", expression_string1);
 
     if (expression2 != NULL) {
         char expression_string2[MAX_STRLEN] = {};
-        text_dump(expression2, expression_string2, "(", ")", GRAPH_DUMP);
+        text_dump(expression2, expression_string2, "(", ")", GRAPH_DUMP, vars);
 
         printf(expression_string2);
 
@@ -295,23 +296,23 @@ void process_argv_state(argv_state_t state)
     }
 }
 
-void text_dump_tex(tree_node_t* node, char* expression_string, int mode)
+void text_dump_tex(tree_node_t* node, char* expression_string, int mode, vars_t vars)
 {
 
     assert(node);
     assert(expression_string);
 
     strcat(expression_string, "$$");
-    text_dump(node, expression_string, " ", " ", TEX_DUMP);
+    text_dump(node, expression_string, " ", " ", TEX_DUMP, vars);
 
     if (mode == 0) {
         strcat(expression_string, "$$\n\n");
     }
 }
 
-void draw_graph(tree_node_t* expression1, tree_node_t* expression2, char* dump_string)
+void draw_graph(tree_node_t* expression1, tree_node_t* expression2, char* dump_string, vars_t vars)
 {
-    char* file_name = plot_graph(expression1, expression2);
+    char* file_name = plot_graph(expression1, expression2, vars);
 
     char graph_string[MAX_STRLEN] = {};
     snprintf(graph_string, MAX_STRLEN, graph_string_f, file_name);

@@ -39,13 +39,13 @@ void write_header_of_file(FILE* report);
 void write_middle_of_file(FILE* report, char* dump_string);
 void write_end_of_file(FILE* report);
 
-void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2, dump_mode_t mode);
-void text_dump_tex(tree_node_t* node, char* expression_string, int mode);
+void text_dump(tree_node_t* node, char* expression_string, const char* divider1, const char* divider2, dump_mode_t mode, vars_t vars);
+void text_dump_tex(tree_node_t* node, char* expression_string, int mode, vars_t vars);
 
 argv_state_t process_argv(int argc, char* argv[], const char** filename, differentiator_mode_t* mode);
 void process_argv_state(argv_state_t state);
 
-char* plot_graph(tree_node_t* expression1, tree_node_t* expression2);
-void draw_graph(tree_node_t* expression1, tree_node_t* expression2, char* dump_string);
+char* plot_graph(tree_node_t* expression1, tree_node_t* expression2, vars_t vars);
+void draw_graph(tree_node_t* expression1, tree_node_t* expression2, char* dump_string, vars_t vars);
 
 #endif /* UI_H */

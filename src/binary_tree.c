@@ -138,25 +138,35 @@ tree_node_t* read_tree(FILE* file) // подумать над тем чем от
     return parent;
 }
 
+tree_node_t* read_expression_tree(vars_t* vars, line_t* line)
+{
+    tree_node_t* node = get_e(vars, line);
+    if (line->string[line->current_char] != '$') {
+        printf("Error: %d\n", line->current_char);
+        node = NULL;
+    }
+    line->current_char++;
 
+    return node;
+}
 
-void tree_dump(tree_node_t* node, FILE* graph)
+void tree_dump(tree_node_t* node, FILE* graph, vars_t vars)
 {
     assert(node);
     assert(graph);
 
-    node_dump(node, graph);
+    node_dump(node, graph, vars);
 
     if (node->left != NULL)
     {
         fprintf(graph, "    node%p->node%p\n", node, node->left);
-        tree_dump(node->left, graph);
+        tree_dump(node->left, graph, vars);
     }
 
     if (node->right != NULL)
     {
         fprintf(graph, "    node%p->node%p\n", node, node->right);
-        tree_dump(node->right, graph);
+        tree_dump(node->right, graph, vars);
     }
 
     return;
@@ -186,7 +196,7 @@ void node_dump(tree_node_t* node, FILE* graph)
 
 #else
 
-void node_dump(tree_node_t* node, FILE* graph)
+void node_dump(tree_node_t* node, FILE* graph, vars_t vars)
 {
     assert(node);
 
@@ -200,8 +210,8 @@ void node_dump(tree_node_t* node, FILE* graph)
             fprintf(graph, "    node%p [shape=square, style=filled, fillcolor=\"#05bfee\", label= %lg];\n", node, node->val.num);
             break;
         case TYPE_VAR: {  //TODO: list of vars in main
-            //const char* var = list_of_vars[node->val.var].var_name;
-            const char* var = "x";
+            const char* var = vars.list_of_vars[node->val.var].var_name;
+            //const char* var = "x";
             fprintf(graph, "    node%p [shape=invtriangle, style=filled, fillcolor=\"#ba0aae\", label= %s];\n", node, var);
             break;
         }
@@ -212,7 +222,7 @@ void node_dump(tree_node_t* node, FILE* graph)
 
 #endif
 
-void dump(tree_node_t* node) // FIXME не относится к древу
+void dump(tree_node_t* node, vars_t vars) // FIXME не относится к древу
 {
     assert(node);
 
@@ -226,7 +236,7 @@ void dump(tree_node_t* node) // FIXME не относится к древу
     assert(graph);
 
     fprintf(graph, "digraph {\n");
-    tree_dump(node, graph);
+    tree_dump(node, graph, vars);
     fprintf(graph, "}\n");
     fclose(graph);
     char temp[100] = {};

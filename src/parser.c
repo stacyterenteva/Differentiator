@@ -3,33 +3,6 @@
 #include "dsl.h"
 #include "common_funcs.h"
 
-tree_node_t* read_expression_tree(vars_t* vars, line_t* line);
-
-int main() {
-
-    char* string = (char*) calloc(MAX_STRLEN, sizeof(char));
-    scanf("%s", string);
-    line_t line = {string, 0};
-
-    var_t* list_of_vars = (var_t*) calloc(MAX_NUM_OF_VARS, sizeof(var_t));
-    vars_t vars = {list_of_vars, 0};
-
-    tree_node_t* node = read_expression_tree(&vars, &line);
-
-    if (node == NULL) {
-        printf("Incorrect tree\n");
-        return 1;
-    }
-
-    dump(node);
-
-    destroy_tree(node);
-    free(string);
-    for (int i = 0; i < vars.num_of_vars; i++) {
-        free(vars.list_of_vars[i].var_name);
-    }
-}
-
 tree_node_t* get_n(line_t* line) {  //TODO: do something with 0
     int val = 0;  //TODO: double and NAN
     while ('0' <= line->string[line->current_char] && line->string[line->current_char] <= '9') {
@@ -133,18 +106,6 @@ tree_node_t* get_p(vars_t* vars, line_t* line)
 
         return element;
     }
-}
-
-tree_node_t* read_expression_tree(vars_t* vars, line_t* line)
-{
-    tree_node_t* node = get_e(vars, line);
-    if (line->string[line->current_char] != '$') {
-        printf("Error: %d\n", line->current_char);
-        node = NULL;
-    }
-    line->current_char++;
-
-    return node;
 }
 
 tree_node_t* get_func(vars_t* vars, line_t* line)

@@ -29,19 +29,7 @@
 
 const int MAX_NUM_OF_VARS = 50;
 
-struct var_t
-{
-    char* var_name;
-    int var_num;
-};
-
 // TODO: dynamic amount var
-
-struct vars_t
-{
-    var_t* list_of_vars;
-    int num_of_vars;
-};
 
 /* inline var_t list_of_vars[] =
 {

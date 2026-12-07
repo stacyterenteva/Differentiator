@@ -37,22 +37,29 @@ int main(int argc, char* argv[])
 
     write_header_of_file(report);
 
-    tree_node_t* user_expression = read_tree(file_with_expression);
+    char* string = (char*) calloc(MAX_STRLEN, sizeof(char));
+    fscanf(file_with_expression, "%s", string);
+    line_t line = {string, 0};
+
+    var_t* list_of_vars = (var_t*) calloc(MAX_NUM_OF_VARS, sizeof(var_t));
+    vars_t vars = {list_of_vars, 0};
+
+    tree_node_t* user_expression = read_expression_tree(&vars, &line);
     assert(user_expression);
 
     fclose(file_with_expression);
 
-    dump(user_expression);
-    text_dump_tex(user_expression, dump_string, 0);
-    draw_graph(user_expression, NULL, dump_string);
+    dump(user_expression, vars);
+    text_dump_tex(user_expression, dump_string, 0, vars);  //TODO: magic number
+    draw_graph(user_expression, NULL, dump_string, vars);
 
     switch (mode) {
         case MODE_DIFF: {
-            do_mode_diff(user_expression, dump_string, report);
+            do_mode_diff(user_expression, dump_string, report, vars);
             break;
         }
         case MODE_SERIES: {
-            do_mode_series(user_expression, dump_string, report);
+            do_mode_series(user_expression, dump_string, report, vars);
             break;
         }
         default:
